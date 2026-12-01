@@ -463,10 +463,12 @@
       const requestStorageKey = "classicai_repertorization_request_" + String(currentDoctor.id);
       const requestFingerprintKey = requestStorageKey + "_fingerprint";
       const requestPayloadKey = requestStorageKey + "_payload";
+      const caseDetails = document.getElementById("aiCaseDetails")?.value?.trim() || "";
+      const caseNarrative = [caseDetails, ...otherSymptoms].filter(Boolean).join("\n").slice(0, 7000);
       const requestPayload = JSON.stringify({
         diagnosis, age: document.getElementById("pAge")?.value || "",
         gender: document.getElementById("pGender")?.value || "",
-        symptoms: otherSymptoms, thermal, thirst, vesLevel
+        narrative: caseNarrative, thermal, thirst, vesLevel
       });
       let requestFingerprint = "";
       try {
@@ -515,7 +517,7 @@
             diagnosis_category: diagnosis,
             case_age: document.getElementById("pAge")?.value || "",
             case_gender: document.getElementById("pGender")?.value || "",
-            case_narrative: otherSymptoms.join("\\n").slice(0, 7000),
+            case_narrative: caseNarrative,
             thermal,
             thirst,
             ves_level: vesLevel
@@ -548,8 +550,14 @@
         const qList = document.getElementById("aiQuestionsList");
         if (qList) {
           qList.textContent = [
+            "CASE ANALYSIS",
             data.summary || "AI analysis completed.",
-            ...missing.map(q => "Question: " + q)
+            "",
+            "HIGH-VALUE FOLLOW-UP QUESTIONS",
+            ...missing.map(q => "• " + q),
+            "",
+            "DATASET SCOPE",
+            data.dataset_scope || "General model knowledge only; no verified repertory/Materia Medica corpus is connected."
           ].join("\\n");
         }
         qBox?.classList.remove("hidden");
