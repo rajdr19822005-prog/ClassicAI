@@ -462,6 +462,7 @@
       otherSymptoms = otherSymptoms.concat(approvedTerms);
       const requestStorageKey = "classicai_repertorization_request_" + String(currentDoctor.id);
       const requestFingerprintKey = requestStorageKey + "_fingerprint";
+      const requestPayloadKey = requestStorageKey + "_payload";
       const requestPayload = JSON.stringify({
         diagnosis, age: document.getElementById("pAge")?.value || "",
         gender: document.getElementById("pGender")?.value || "",
@@ -474,22 +475,29 @@
       } catch (_) {}
       let requestId = "";
       let storedFingerprint = "";
+      let storedPayload = "";
       try {
         requestId = sessionStorage.getItem(requestStorageKey) || "";
         storedFingerprint = sessionStorage.getItem(requestFingerprintKey) || "";
+        storedPayload = sessionStorage.getItem(requestPayloadKey) || "";
       } catch (_) {}
-      if (requestFingerprint && storedFingerprint !== requestFingerprint) {
+      const samePendingPayload = requestFingerprint
+        ? storedFingerprint === requestFingerprint
+        : storedPayload === requestPayload;
+      if (!samePendingPayload) {
         requestId = "";
         window.__classicaiPendingRepertorizationRequestId = "";
       }
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
-        requestId = window.__classicaiPendingRepertorizationRequestId || "";
+        requestId = samePendingPayload ? (window.__classicaiPendingRepertorizationRequestId || "") : "";
       }
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) requestId = crypto.randomUUID();
       window.__classicaiPendingRepertorizationRequestId = requestId;
       try {
         sessionStorage.setItem(requestStorageKey, requestId);
+        sessionStorage.setItem(requestPayloadKey, requestPayload);
         if (requestFingerprint) sessionStorage.setItem(requestFingerprintKey, requestFingerprint);
+        else sessionStorage.removeItem(requestFingerprintKey);
       } catch (_) {}
 
       const button = document.querySelector('[onclick="executeAIRepertorization()"]');
