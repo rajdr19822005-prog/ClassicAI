@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f766e">
   <title>ClassicalAI_ver_3.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,6 +21,120 @@
     .gnm-card.selected strong { color: #7e22ce !important; }
     button { cursor: pointer; }
     button:active { transform: scale(0.97); }
+
+
+    /* Desktop / large-screen workspace: preserve the compact mobile layout below 900px. */
+    @media (min-width: 900px) {
+      body {
+        display: block;
+        background: #e8eef2;
+      }
+      .mobile-app-container {
+        width: 100%;
+        max-width: none;
+        min-height: 100vh;
+        margin: 0 auto;
+        overflow-x: clip;
+        padding-bottom: 104px;
+        box-shadow: none;
+      }
+      header > div:first-child {
+        max-width: 1680px;
+        margin: 0 auto;
+        padding: 18px 32px;
+      }
+      header h1 { max-width: 520px !important; font-size: 19px !important; }
+      header p { max-width: 520px !important; font-size: 13px !important; }
+      header button { font-size: 13px !important; padding: 9px 13px !important; }
+      header nav {
+        max-width: 1680px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header nav > div {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0 14px;
+      }
+      header nav button {
+        min-height: 40px;
+        padding: 9px 15px !important;
+        font-size: 13px !important;
+      }
+      main {
+        width: min(100% - 64px, 1600px);
+        margin: 0 auto;
+        padding: 30px 0 42px !important;
+      }
+      main > section {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 22px;
+      }
+      main > section > .bg-white,
+      main > section > .bg-slate-50,
+      main > section > .border {
+        min-width: 0;
+        padding: 24px !important;
+        border-radius: 18px;
+      }
+      main > section > .col-span-full,
+      main > section > [class*="w-full"] {
+        min-width: 0;
+      }
+      main > section > .bg-white:only-child,
+      main > section > .bg-slate-50:only-child {
+        grid-column: 1 / -1;
+      }
+      main h2 { font-size: 19px !important; }
+      main h3 { font-size: 16px !important; }
+      main label { font-size: 14px !important; }
+      main input, main select, main textarea {
+        min-height: 46px;
+        font-size: 15px !important;
+        padding: 10px 13px !important;
+      }
+      main button { min-height: 40px; font-size: 14px !important; }
+      main .text-\[9px\], main .text-\[10px\], main .text-\[11px\] {
+        font-size: 12px !important;
+      }
+      main .text-xs { font-size: 14px !important; }
+      main .text-sm { font-size: 15px !important; }
+      #bottomNavBar {
+        width: 100%;
+        max-width: none;
+        left: 0;
+        right: 0;
+        padding: 10px 32px;
+        background: rgba(255,255,255,.96);
+        backdrop-filter: blur(12px);
+      }
+      #bottomNavBar > div {
+        width: min(100%, 1200px);
+        margin: 0 auto;
+        gap: 16px;
+      }
+      #bottomNavBar button {
+        min-height: 48px;
+        font-size: 15px !important;
+      }
+      #authModal > div {
+        max-width: 460px !important;
+        border-radius: 22px;
+      }
+      #authModal h2 { font-size: 23px !important; }
+      #authModal label { font-size: 13px !important; }
+      #authModal input { min-height: 48px; font-size: 15px !important; }
+    }
+
+    @media (min-width: 1440px) {
+      main { width: min(100% - 96px, 1760px); }
+      main > section { gap: 28px; }
+      main > section > .bg-white,
+      main > section > .bg-slate-50 { padding: 30px !important; }
+    }
 
     @media print {
       body { background-color: #ffffff !important; }
