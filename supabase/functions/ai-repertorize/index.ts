@@ -161,16 +161,22 @@ Deno.serve(async (req: Request) => {
           .eq("doctor_id", doctorId).eq("request_id", requestId);
         return json(502, { error: "AI returned an invalid or incomplete analysis. No token was deducted." });
       }
-      result.top_remedies = result.top_remedies.slice(0,5).map((r: any) => ({
-        ...r, name: boundedText(r.name,120), score: Number(r.score),
-        matching_evidence: r.matching_evidence.filter((x: unknown) => typeof x === "string").slice(0,12).map((x: string)=>x.slice(0,500)),
-        contradictions: r.contradictions.filter((x: unknown) => typeof x === "string").slice(0,12).map((x: string)=>x.slice(0,500)),
-        materia_medica_comparison: boundedText(r.materia_medica_comparison,1600),
-        ves_interpretation: boundedText(r.ves_interpretation,800),
-      }));
-      result.missing_questions = result.missing_questions.filter((x: unknown)=>typeof x==="string").slice(0,15).map((x:string)=>x.slice(0,500));
-      result.limitations = result.limitations.filter((x: unknown)=>typeof x==="string").slice(0,15).map((x:string)=>x.slice(0,500));
-      result.dataset_scope = "AI model knowledge only; no verified repertory or materia medica corpus is currently connected.";
+      // Whitelist the response schema. Never allow model-supplied extra keys to
+      // overwrite transport, request identity, model, or billing fields.
+      result = {
+        summary: boundedText(result.summary, 3000),
+        dataset_scope: "AI model knowledge only; no verified repertory or materia medica corpus is currently connected.",
+        missing_questions: result.missing_questions.filter((x: unknown)=>typeof x==="string").slice(0,15).map((x:string)=>x.slice(0,500)),
+        top_remedies: result.top_remedies.slice(0,5).map((r: any) => ({
+          name: boundedText(r.name,120),
+          score: Number(r.score),
+          matching_evidence: r.matching_evidence.filter((x: unknown) => typeof x === "string").slice(0,12).map((x: string)=>x.slice(0,500)),
+          contradictions: r.contradictions.filter((x: unknown) => typeof x === "string").slice(0,12).map((x: string)=>x.slice(0,500)),
+          materia_medica_comparison: boundedText(r.materia_medica_comparison,1600),
+          ves_interpretation: boundedText(r.ves_interpretation,800),
+        })),
+        limitations: result.limitations.filter((x: unknown)=>typeof x==="string").slice(0,15).map((x:string)=>x.slice(0,500)),
+      };
       // Persist before billing. A retry can reuse this exact result without another model call.
       const { error: saveError } = await admin.from("repertorization_ai_requests").update({
         status: "ready_for_billing", result, model, lease_until: new Date(Date.now()+86400000).toISOString(),
