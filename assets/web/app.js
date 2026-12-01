@@ -536,14 +536,12 @@
         try { sessionStorage.removeItem(requestStorageKey); sessionStorage.removeItem(requestFingerprintKey); } catch (_) {}
 
         const missing = Array.isArray(data.missing_questions) ? data.missing_questions : [];
-        const gnm = Array.isArray(data.gnm_observations) ? data.gnm_observations : [];
         const qBox = document.getElementById("aiSuggestedQuestionsBox");
         const qList = document.getElementById("aiQuestionsList");
         if (qList) {
           qList.textContent = [
             data.summary || "AI analysis completed.",
-            ...missing.map(q => "Question: " + q),
-            ...gnm.map(note => "GNM (separate hypothesis): " + note)
+            ...missing.map(q => "Question: " + q)
           ].join("\\n");
         }
         qBox?.classList.remove("hidden");
@@ -609,11 +607,6 @@
           (data.dataset_scope || "Candidate scope: current mobile remedy catalogue.") +
           (warnings.length ? " Limitations: " + warnings.join(" ") : "");
         container.prepend(disclaimer);
-        const gnmNotice = document.createElement("p");
-        gnmNotice.className = "text-[10px] text-purple-900 bg-purple-50 border border-purple-200 rounded-lg p-2";
-        gnmNotice.textContent = "GNM is shown as a separate hypothesis layer and does not increase remedy scores or establish disease causation.";
-        container.insertBefore(gnmNotice, disclaimer.nextSibling);
-
         const topRemedy = latestTop5Remedies[0]?.name;
         if (topRemedy && typeof generateAIDietRestrictions === "function") {
           document.getElementById("rxParhez").value = generateAIDietRestrictions(topRemedy, diagnosis);
