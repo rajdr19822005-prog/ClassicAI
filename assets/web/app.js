@@ -20,6 +20,7 @@
     let currentStep = 1;
     let selectedRubricsList = [];
     let latestTop5Remedies = [];
+    let selectedRemedyComparison = [];
     let basicSubscriptionActive = false;
     let subscriptionCheckPending = false;
     let basicSubscriptionCheckoutEnabled = false;
@@ -693,13 +694,9 @@
           const pick = document.createElement("button");
           pick.type = "button";
           pick.className = "bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-lg text-[10px]";
-          pick.textContent = "Add to differential notes";
-          pick.addEventListener("click", () => {
-            const notes = document.getElementById("pOtherStep7");
-            const line = "AI differential candidate for clinician review: " + remedy.name;
-            if (notes && !notes.value.includes(line)) notes.value = [notes.value.trim(), line].filter(Boolean).join("\n");
-            goToStep(7);
-          });
+          pick.textContent = selectedRemedyComparison.includes(remedy.name) ? "✓ Added to comparison" : "Add to comparison";
+          pick.setAttribute("aria-pressed", selectedRemedyComparison.includes(remedy.name) ? "true" : "false");
+          pick.addEventListener("click", () => toggleRemedyComparison(remedy.name));
           heading.append(titleWrap, pick);
           card.append(heading);
 
@@ -735,6 +732,8 @@
           document.getElementById("rxParhez").value = generateAIDietRestrictions(topRemedy, diagnosis);
         }
         document.getElementById("repertorySheetContainer")?.classList.remove("hidden");
+        selectedRemedyComparison = [];
+        renderRemedyComparison();
       } catch (error) {
         console.error("ClassicAI AI repertorisation failed:", error);
         alert("AI repertorisation could not finish: " + (error?.message || "Unexpected error") +
@@ -747,6 +746,73 @@
           delete button.dataset.originalLabel;
         }
       }
+    }
+
+    function toggleRemedyComparison(remedyName) {
+      if (!latestTop5Remedies.some(item => item.name === remedyName)) return;
+      if (selectedRemedyComparison.includes(remedyName)) {
+        selectedRemedyComparison = selectedRemedyComparison.filter(name => name !== remedyName);
+      } else {
+        selectedRemedyComparison = [...selectedRemedyComparison, remedyName];
+      }
+      renderRemedyComparison();
+      // Refresh the candidate action labels without changing notes or prescription fields.
+      const cards = document.getElementById("repertoryCardsList");
+      if (cards) {
+        cards.querySelectorAll("article").forEach(card => {
+          const title = card.querySelector("h4")?.textContent || "";
+          const name = title.replace(/^\\d+\\.\\s*/, "");
+          const button = card.querySelector("button");
+          if (button) {
+            const selected = selectedRemedyComparison.includes(name);
+            button.textContent = selected ? "✓ Added to comparison" : "Add to comparison";
+            button.setAttribute("aria-pressed", selected ? "true" : "false");
+          }
+        });
+      }
+    }
+
+    function renderRemedyComparison() {
+      const section = document.getElementById("remedyComparisonSection");
+      const status = document.getElementById("remedyComparisonStatus");
+      const grid = document.getElementById("remedyComparisonGrid");
+      if (!section || !status || !grid) return;
+      const selected = latestTop5Remedies.filter(item => selectedRemedyComparison.includes(item.name));
+      section.classList.toggle("hidden", selected.length === 0);
+      status.textContent = selected.length < 2
+        ? "Select at least " + (2 - selected.length) + " more candidate(s) to compare. Selected: " + selected.length
+        : "Comparing " + selected.length + " remedies side by side.";
+      grid.replaceChildren();
+      if (selected.length < 2) return;
+
+      const fields = [
+        ["Comparative AI score (not a probability)", item => String(item.finalScore) + "/100"],
+        ["Matching evidence", item => item.coveredSymptoms.length ? item.coveredSymptoms.join(" • ") : "Not provided"],
+        ["Contradictions / missing fit", item => item.contradictions.length ? item.contradictions.join(" • ") : "Not provided"],
+        ["Materia Medica comparison (AI-generated; unverified)", item => item.shortNote || "Not provided"],
+        ["VES interpretation (separate, non-ranking layer)", item => item.vesInterpretation || "Not provided"]
+      ];
+      selected.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "bg-white border border-indigo-200 rounded-lg p-2.5 space-y-2 min-w-0";
+        const heading = document.createElement("h4");
+        heading.className = "font-extrabold text-xs text-indigo-950";
+        heading.textContent = item.name;
+        card.append(heading);
+        fields.forEach(([label, valueFor]) => {
+          const block = document.createElement("div");
+          block.className = "border-t border-slate-100 pt-1.5";
+          const labelNode = document.createElement("p");
+          labelNode.className = "text-[9px] font-bold uppercase text-slate-500";
+          labelNode.textContent = label;
+          const valueNode = document.createElement("p");
+          valueNode.className = "text-[10px] text-slate-800 whitespace-pre-wrap break-words mt-0.5";
+          valueNode.textContent = valueFor(item);
+          block.append(labelNode, valueNode);
+          card.append(block);
+        });
+        grid.append(card);
+      });
     }
 
     function pickRemedyForPrescription(remedyName) {
@@ -1308,4 +1374,13 @@
       document.getElementById("forgotDoctorPassword")?.addEventListener("click", requestDoctorPasswordReset);
       document.getElementById("saveDoctorPassword")?.addEventListener("click", saveDoctorPassword);
       restoreAuthenticatedDoctor();
+      document.getElementById("clearRemedyComparison")?.addEventListener("click", () => {
+        selectedRemedyComparison = [];
+        renderRemedyComparison();
+        const cards = document.getElementById("repertoryCardsList");
+        cards?.querySelectorAll("article button").forEach(button => {
+          button.textContent = "Add to comparison";
+          button.setAttribute("aria-pressed", "false");
+        });
+      });
     });
