@@ -516,7 +516,7 @@
       const caseDetails = document.getElementById("aiCaseDetails")?.value?.trim() || "";
       const caseFacts = [];
       // Gather every non-identifying clinical entry across the case workflow.
-      for (let step = 1; step <= 8; step++) {
+      for (let step = 1; step <= 6; step++) {
         const view = document.getElementById(`stepView${step}`);
         if (!view) continue;
         view.querySelectorAll("input, select, textarea").forEach(field => {
