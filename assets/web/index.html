@@ -260,7 +260,8 @@
     <header class="bg-teal-800 text-white shadow-md sticky top-0 z-30">
       <div class="px-3 py-2.5 flex justify-between items-center">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-teal-700 flex items-center justify-center border border-teal-500">
+          <img id="headerClinicLogo" src="" alt="Clinic logo" class="hidden w-9 h-9 rounded-lg object-contain bg-white p-0.5">
+          <div id="headerClinicLogoFallback" class="w-8 h-8 rounded-lg bg-teal-700 flex items-center justify-center border border-teal-500">
             <i class="fa-solid fa-staff-snake text-teal-300 text-sm"></i>
           </div>
           <div>
@@ -270,6 +271,7 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleDoctorProfile()" class="bg-teal-700 hover:bg-teal-600 text-teal-100 px-2 py-1 rounded-lg text-[10px] font-bold border border-teal-500" title="Doctor / clinic profile"><i class="fa-solid fa-user-doctor"></i> Profile</button>
           <button type="button" onclick="openHistoryModal()" class="bg-teal-700 hover:bg-teal-600 text-teal-100 px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 border border-teal-500">
             <i class="fa-solid fa-clock-rotate-left"></i> History
           </button>
@@ -283,6 +285,29 @@
           </button>
         </div>
       </div>
+
+      <section id="doctorProfilePanel" class="hidden bg-teal-950 border-t border-teal-700 p-3 space-y-2">
+        <div class="text-xs font-bold text-white">Doctor & Clinic Profile</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="text-[10px] text-teal-100">Doctor name
+            <input id="profileDoctorName" maxlength="120" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+          </label>
+          <label class="text-[10px] text-teal-100">Clinic name
+            <input id="profileClinicName" maxlength="160" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+          </label>
+          <label class="text-[10px] text-teal-100 sm:col-span-2">Clinic address
+            <textarea id="profileClinicAddress" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white"></textarea>
+          </label>
+          <label class="text-[10px] text-teal-100 sm:col-span-2">Clinic logo image URL (HTTPS recommended)
+            <input id="profileLogoUrl" type="url" maxlength="1000" placeholder="https://example.com/clinic-logo.png" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <img id="profileLogoPreview" alt="Logo preview" class="hidden w-12 h-12 object-contain rounded bg-white p-1">
+          <span id="profileSaveStatus" class="text-[10px] text-teal-100 flex-1"></span>
+          <button type="button" onclick="saveDoctorProfile()" class="bg-teal-500 hover:bg-teal-400 text-white font-bold px-3 py-2 rounded-lg text-xs">Save profile</button>
+        </div>
+      </section>
 
       <!-- 8-STEP HORIZONTAL SCROLL NAV -->
       <div class="bg-teal-900/95 border-t border-teal-700 overflow-x-auto whitespace-nowrap scrollbar-none py-1.5 px-2 flex gap-1.5 text-[10px]">
@@ -636,12 +661,18 @@
             <i class="fa-solid fa-brain text-sm"></i> Run Repertorization & Generate Totality Matrix (-1 Token)
           </button>
 
-          <!-- AI SUGGESTED QUESTIONS -->
-          <div id="aiSuggestedQuestionsBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-1.5">
+          <div id="aiCompletenessWarning" class="hidden rounded-xl border border-amber-400 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-950" role="alert"></div>
+          <!-- AI FOLLOW-UP QUESTIONS: SELECT AND ANSWER BEFORE A RE-RUN -->
+          <div id="aiSuggestedQuestionsBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
             <span class="text-[10px] font-bold uppercase text-amber-900 flex items-center gap-1">
-              <i class="fa-solid fa-circle-question text-amber-600"></i> AI Case Gaps & Suggested Follow-up Questions:
+              <i class="fa-solid fa-circle-question text-amber-600"></i> Suggested follow-up questions — select relevant questions and enter the patient's answers:
             </span>
-            <div id="aiQuestionsList" class="text-[11px] text-amber-950 space-y-1"></div>
+            <div id="aiQuestionsList" class="text-[11px] text-amber-950 space-y-2"></div>
+            <button type="button" onclick="executeAIRepertorization()" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-2 rounded-lg text-[10px]">Re-run analysis with selected answers</button>
+          </div>
+          <div id="aiRubricSuggestionsBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1.5">
+            <span class="text-[10px] font-bold uppercase text-sky-900">Suggested repertory-style rubric search phrases (unverified)</span>
+            <ul id="aiRubricSuggestionsList" class="list-disc pl-4 text-[11px] text-sky-950 space-y-1"></ul>
           </div>
 
           <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
