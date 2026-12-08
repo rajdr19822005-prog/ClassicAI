@@ -190,7 +190,7 @@
         if (!session?.user) return;
         const { data: doctor, error } = await supabaseClient
           .from("doctors")
-          .select("id, doctor_name, clinic_name, reg_no, ai_tokens, status")
+          .select("id, doctor_name, clinic_name, clinic_address, logo_url, reg_no, ai_tokens, status")
           .eq("auth_user_id", session.user.id)
           .eq("status", "Active")
           .maybeSingle();
@@ -258,6 +258,14 @@
       const preview = document.getElementById("profileLogoPreview");
       const url = currentDoctor?.logo_url || "";
       if (preview) { preview.src = /^https?:\/\//i.test(url) ? url : ""; preview.classList.toggle("hidden", !preview.src); }
+    }
+
+    function previewDoctorLogo() {
+      const url = document.getElementById("profileLogoUrl")?.value?.trim() || "";
+      const preview = document.getElementById("profileLogoPreview");
+      if (!preview) return;
+      preview.src = /^https?:\/\//i.test(url) ? url : "";
+      preview.classList.toggle("hidden", !preview.src);
     }
 
     function toggleDoctorProfile() {
@@ -1018,6 +1026,10 @@
       setText("pdfClinicName", currentDoctor ? currentDoctor.clinic_name : "ClassicalAI_ver_3.0");
       setText("pdfDocName", currentDoctor ? currentDoctor.doctor_name : "Classical Homeopathic Physician");
       setText("pdfDoctorRegNo", currentDoctor ? currentDoctor.reg_no : "—");
+      setText("pdfClinicAddress", currentDoctor ? currentDoctor.clinic_address : "");
+      const pdfLogo = document.getElementById("pdfClinicLogo");
+      const pdfLogoUrl = currentDoctor?.logo_url || "";
+      if (pdfLogo) { pdfLogo.src = /^https?:\/\//i.test(pdfLogoUrl) ? pdfLogoUrl : ""; pdfLogo.style.display = pdfLogo.src ? "block" : "none"; }
       setText("pdfPrescriptionDate", new Date().toLocaleDateString('hi-IN'));
       setText("pdfPatientName", name);
       setText("pdfPatientAgeGender", `${age} Yrs / ${gender}`);
