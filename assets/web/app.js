@@ -160,7 +160,7 @@
         if (error || !data.user) throw new Error("ईमेल या पासवर्ड सही नहीं है।");
         const { data: doctor, error: profileError } = await supabaseClient
           .from("doctors")
-          .select("id, doctor_name, clinic_name, reg_no, ai_tokens, status")
+          .select("id, doctor_name, clinic_name, clinic_address, logo_url, reg_no, ai_tokens, status")
           .eq("auth_user_id", data.user.id)
           .eq("status", "Active")
           .maybeSingle();
@@ -221,7 +221,17 @@
 
       setText("headerClinic", currentDoctor.clinic_name || "ClassicalAI_ver_3.0");
       setText("headerDoc", `${currentDoctor.doctor_name} (${currentDoctor.reg_no})`);
+      const logo = document.getElementById("headerClinicLogo");
+      const logoFallback = document.getElementById("headerClinicLogoFallback");
+      if (logo) {
+        const safeLogo = /^https?:\/\//i.test(currentDoctor.logo_url || "") ? currentDoctor.logo_url : "";
+        logo.src = safeLogo;
+        logo.classList.toggle("hidden", !safeLogo);
+        if (logoFallback) logoFallback.classList.toggle("hidden", !!safeLogo);
+        logo.onerror = () => { logo.classList.add("hidden"); logoFallback?.classList.remove("hidden"); };
+      }
       setText("headerTokenCount", currentDoctor.ai_tokens ?? 0);
+      populateDoctorProfile();
       setText("walletModalTokens", currentDoctor.ai_tokens ?? 0);
 
       onDiagnosisChange();
@@ -236,6 +246,51 @@
         goToStep(1);
       } else {
         void enforceBasicSubscriptionAccess();
+      }
+    }
+
+    function populateDoctorProfile() {
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value || ""; };
+      set("profileDoctorName", currentDoctor?.doctor_name);
+      set("profileClinicName", currentDoctor?.clinic_name);
+      set("profileClinicAddress", currentDoctor?.clinic_address);
+      set("profileLogoUrl", currentDoctor?.logo_url);
+      const preview = document.getElementById("profileLogoPreview");
+      const url = currentDoctor?.logo_url || "";
+      if (preview) { preview.src = /^https?:\/\//i.test(url) ? url : ""; preview.classList.toggle("hidden", !preview.src); }
+    }
+
+    function toggleDoctorProfile() {
+      const panel = document.getElementById("doctorProfilePanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) populateDoctorProfile();
+    }
+
+    async function saveDoctorProfile() {
+      if (!currentDoctor || demoMode || !supabaseClient) { alert("Sign in to an active doctor account to save profile details."); return; }
+      const status = document.getElementById("profileSaveStatus");
+      const payload = {
+        p_doctor_name: document.getElementById("profileDoctorName")?.value?.trim() || "",
+        p_clinic_name: document.getElementById("profileClinicName")?.value?.trim() || "",
+        p_clinic_address: document.getElementById("profileClinicAddress")?.value?.trim() || "",
+        p_logo_url: document.getElementById("profileLogoUrl")?.value?.trim() || ""
+      };
+      if (status) status.textContent = "Saving…";
+      try {
+        const { data, error } = await supabaseClient.rpc("update_own_doctor_profile", payload);
+        if (error) throw error;
+        Object.assign(currentDoctor, data || {});
+        setText("headerClinic", currentDoctor.clinic_name || "ClassicalAI_ver_3.0");
+        setText("headerDoc", `${currentDoctor.doctor_name} (${currentDoctor.reg_no})`);
+        const logo = document.getElementById("headerClinicLogo");
+        const fallback = document.getElementById("headerClinicLogoFallback");
+        const url = currentDoctor.logo_url || "";
+        if (logo) { logo.src = url; logo.classList.toggle("hidden", !url); logo.onerror = () => { logo.classList.add("hidden"); fallback?.classList.remove("hidden"); }; }
+        if (fallback) fallback.classList.toggle("hidden", !!url);
+        if (status) status.textContent = "Profile saved.";
+      } catch (error) {
+        if (status) status.textContent = error?.message || "Could not save profile.";
       }
     }
 
@@ -447,23 +502,38 @@
       const thirst = document.getElementById("pThirstVal")?.value || "";
       const diagnosis = document.getElementById("pDiagnosis")?.value || "";
       const vesLevel = document.getElementById("vesLevel")?.value || "";
-      let otherSymptoms = [];
-      for (let i = 1; i <= 8; i++) {
-        const field = document.getElementById(`pOtherStep${i}`);
-        if (field?.value?.trim()) otherSymptoms.push(field.value.trim());
-      }
-      const approvedTerms = typeof window.getClassicAIApprovedNoteTerms === "function"
-        ? window.getClassicAIApprovedNoteTerms() : [];
-      otherSymptoms = otherSymptoms.concat(approvedTerms);
       const requestStorageKey = "classicai_repertorization_request_" + String(currentDoctor.id);
       const requestFingerprintKey = requestStorageKey + "_fingerprint";
       const requestPayloadKey = requestStorageKey + "_payload";
       const caseDetails = document.getElementById("aiCaseDetails")?.value?.trim() || "";
-      const caseNarrative = [caseDetails, ...otherSymptoms].filter(Boolean).join("\n").slice(0, 7000);
+      const caseFacts = [];
+      // Gather every non-identifying clinical entry across the case workflow.
+      for (let step = 1; step <= 8; step++) {
+        const view = document.getElementById(`stepView${step}`);
+        if (!view) continue;
+        view.querySelectorAll("input, select, textarea").forEach(field => {
+          if (!field.id || ["pName","pPhone","pAge","pGender","aiCaseDetails","rxFollowup"].includes(field.id)) return;
+          if (field.id === "pOtherStep5") return; // GNM conflict narratives are not repertory evidence.
+          const value = String(field.value || "").trim();
+          if (!value) return;
+          const label = view.querySelector(`label[for="${field.id}"]`)?.textContent?.trim() ||
+            field.closest("label")?.textContent?.trim() || field.id;
+          caseFacts.push(`${label}: ${value}`);
+        });
+      }
+      const approvedTerms = typeof window.getClassicAIApprovedNoteTerms === "function"
+        ? window.getClassicAIApprovedNoteTerms() : [];
+      const followupAnswers = [];
+      document.querySelectorAll("#aiQuestionsList [data-followup-check]:checked").forEach(check => {
+        const answer = document.querySelector(`[data-followup-answer="${check.dataset.followupCheck}"]`)?.value?.trim() || "";
+        if (answer) followupAnswers.push(`Follow-up — ${check.dataset.questionText}: ${answer}`);
+      });
+      const caseNarrative = [caseDetails, ...caseFacts, ...approvedTerms, ...followupAnswers].filter(Boolean).join("\n").slice(0, 7000);
       const requestPayload = JSON.stringify({
         diagnosis, age: document.getElementById("pAge")?.value || "",
         gender: document.getElementById("pGender")?.value || "",
-        narrative: caseNarrative, thermal, thirst, vesLevel
+        narrative: caseNarrative, thermal, thirst, vesLevel,
+        selectedFollowupAnswers: followupAnswers
       });
       let requestFingerprint = "";
       try {
@@ -544,18 +614,44 @@
         const qBox = document.getElementById("aiSuggestedQuestionsBox");
         const qList = document.getElementById("aiQuestionsList");
         if (qList) {
-          qList.textContent = [
-            "CASE ANALYSIS",
-            data.summary || "AI analysis completed.",
-            "",
-            "HIGH-VALUE FOLLOW-UP QUESTIONS",
-            ...missing.map(q => "• " + q),
-            "",
-            "DATASET SCOPE",
-            data.dataset_scope || "General model knowledge only; no verified repertory/Materia Medica corpus is connected."
-          ].join("\\n");
+          qList.replaceChildren();
+          const summary = document.createElement("p");
+          summary.className = "text-[11px] text-amber-950 whitespace-pre-wrap";
+          summary.textContent = data.summary || "Analysis completed.";
+          qList.append(summary);
+          missing.forEach((question, index) => {
+            const row = document.createElement("label");
+            row.className = "block rounded-lg bg-white/80 border border-amber-200 p-2 space-y-1";
+            const top = document.createElement("span");
+            top.className = "flex gap-2 items-start font-semibold";
+            const check = document.createElement("input");
+            check.type = "checkbox"; check.dataset.followupCheck = String(index);
+            check.dataset.questionText = String(question); check.className = "mt-0.5";
+            const text = document.createElement("span"); text.textContent = String(question);
+            top.append(check, text);
+            const answer = document.createElement("input");
+            answer.type = "text"; answer.maxLength = 500;
+            answer.placeholder = "Enter patient's answer (optional)";
+            answer.dataset.followupAnswer = String(index);
+            answer.className = "w-full border rounded-md p-1.5 text-[10px]";
+            answer.addEventListener("focus", () => { check.checked = true; });
+            row.append(top, answer); qList.append(row);
+          });
         }
-        qBox?.classList.remove("hidden");
+        qBox?.classList.toggle("hidden", missing.length === 0);
+        const warning = document.getElementById("aiCompletenessWarning");
+        if (warning) {
+          warning.textContent = data.completeness_warning || "Case completeness has not been independently validated. Review missing information and contradictions before clinical interpretation.";
+          warning.classList.remove("hidden");
+        }
+        const rubricBox = document.getElementById("aiRubricSuggestionsBox");
+        const rubricList = document.getElementById("aiRubricSuggestionsList");
+        const rubrics = Array.isArray(data.rubric_suggestions) ? data.rubric_suggestions : [];
+        if (rubricList) {
+          rubricList.replaceChildren();
+          rubrics.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); rubricList.append(li); });
+        }
+        rubricBox?.classList.toggle("hidden", rubrics.length === 0);
 
         latestTop5Remedies = data.top_remedies.slice(0, 5).map(r => ({
           name: String(r.name || ""),
@@ -586,8 +682,13 @@
           const pick = document.createElement("button");
           pick.type = "button";
           pick.className = "bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-lg text-[10px]";
-          pick.textContent = "Pick for Rx";
-          pick.addEventListener("click", () => pickRemedyForPrescription(remedy.name));
+          pick.textContent = "Add to differential notes";
+          pick.addEventListener("click", () => {
+            const notes = document.getElementById("pOtherStep7");
+            const line = "AI differential candidate for clinician review: " + remedy.name;
+            if (notes && !notes.value.includes(line)) notes.value = [notes.value.trim(), line].filter(Boolean).join("\n");
+            goToStep(7);
+          });
           heading.append(titleWrap, pick);
           card.append(heading);
 
