@@ -256,15 +256,28 @@
       set("profileClinicName", currentDoctor?.clinic_name);
       set("profileClinicAddress", currentDoctor?.clinic_address);
       set("profileLogoUrl", currentDoctor?.logo_url);
-      const preview = document.getElementById("profileLogoPreview");
-      const url = currentDoctor?.logo_url || "";
-      if (preview) { preview.src = /^https?:\/\//i.test(url) ? url : ""; preview.classList.toggle("hidden", !preview.src); }
+      const fileInput = document.getElementById("profileLogoFile");
+      if (fileInput) fileInput.value = "";
+      previewDoctorLogo();
     }
 
     function previewDoctorLogo() {
+      const file = document.getElementById("profileLogoFile")?.files?.[0];
       const url = document.getElementById("profileLogoUrl")?.value?.trim() || "";
       const preview = document.getElementById("profileLogoPreview");
       if (!preview) return;
+      if (file && ["image/png", "image/jpeg", "image/webp"].includes(file.type) && file.size <= 2 * 1024 * 1024) {
+        if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+        const objectUrl = URL.createObjectURL(file);
+        preview.dataset.objectUrl = objectUrl;
+        preview.src = objectUrl;
+        preview.classList.remove("hidden");
+        return;
+      }
+      if (preview.dataset.objectUrl) {
+        URL.revokeObjectURL(preview.dataset.objectUrl);
+        delete preview.dataset.objectUrl;
+      }
       preview.src = /^https?:\/\//i.test(url) ? url : "";
       preview.classList.toggle("hidden", !preview.src);
     }
@@ -279,14 +292,38 @@
     async function saveDoctorProfile() {
       if (!currentDoctor || demoMode || !supabaseClient) { alert("Sign in to an active doctor account to save profile details."); return; }
       const status = document.getElementById("profileSaveStatus");
-      const payload = {
-        p_doctor_name: document.getElementById("profileDoctorName")?.value?.trim() || "",
-        p_clinic_name: document.getElementById("profileClinicName")?.value?.trim() || "",
-        p_clinic_address: document.getElementById("profileClinicAddress")?.value?.trim() || "",
-        p_logo_url: document.getElementById("profileLogoUrl")?.value?.trim() || ""
-      };
-      if (status) status.textContent = "Saving…";
+      const file = document.getElementById("profileLogoFile")?.files?.[0] || null;
+      let logoUrl = document.getElementById("profileLogoUrl")?.value?.trim() || "";
+      if (file && !["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        if (status) status.textContent = "Choose a PNG, JPEG or WebP image.";
+        return;
+      }
+      if (file && file.size > 2 * 1024 * 1024) {
+        if (status) status.textContent = "Logo must be 2 MB or smaller.";
+        return;
+      }
+      if (status) status.textContent = file ? "Uploading logo…" : "Saving…";
       try {
+        if (file) {
+          const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+          if (userError || !user) throw new Error("Your login session has expired. Sign in again.");
+          const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+          const objectPath = user.id + "/clinic-logo." + extension;
+          const { error: uploadError } = await supabaseClient.storage
+            .from("classicai-clinic-logos")
+            .upload(objectPath, file, { cacheControl: "3600", contentType: file.type, upsert: true });
+          if (uploadError) throw uploadError;
+          const { data: publicData } = supabaseClient.storage.from("classicai-clinic-logos").getPublicUrl(objectPath);
+          logoUrl = publicData?.publicUrl || "";
+          if (!logoUrl) throw new Error("Logo uploaded but its public URL could not be created.");
+        }
+        const payload = {
+          p_doctor_name: document.getElementById("profileDoctorName")?.value?.trim() || "",
+          p_clinic_name: document.getElementById("profileClinicName")?.value?.trim() || "",
+          p_clinic_address: document.getElementById("profileClinicAddress")?.value?.trim() || "",
+          p_logo_url: logoUrl
+        };
+        if (status) status.textContent = "Saving profile…";
         const { data, error } = await supabaseClient.rpc("update_own_doctor_profile", payload);
         if (error) throw error;
         Object.assign(currentDoctor, data || {});
@@ -297,13 +334,18 @@
         const url = currentDoctor.logo_url || "";
         if (logo) { logo.src = url; logo.classList.toggle("hidden", !url); logo.onerror = () => { logo.classList.add("hidden"); fallback?.classList.remove("hidden"); }; }
         if (fallback) fallback.classList.toggle("hidden", !!url);
-        if (status) status.textContent = "Profile saved.";
+        const urlInput = document.getElementById("profileLogoUrl");
+        if (urlInput) urlInput.value = url;
+        const fileInput = document.getElementById("profileLogoFile");
+        if (fileInput) fileInput.value = "";
+        previewDoctorLogo();
+        if (status) status.textContent = "Profile and clinic logo saved.";
       } catch (error) {
         if (status) status.textContent = error?.message || "Could not save profile.";
       }
     }
 
-    async function logoutApp() {
+        async function logoutApp() {
       currentDoctor = null;
       basicSubscriptionActive = false;
       subscriptionCheckPending = false;
