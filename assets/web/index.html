@@ -299,7 +299,7 @@
             <textarea id="profileClinicAddress" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white"></textarea>
           </label>
           <label class="text-[10px] text-teal-100 sm:col-span-2">Clinic logo image URL (HTTPS recommended)
-            <input id="profileLogoUrl" type="url" maxlength="1000" placeholder="https://example.com/clinic-logo.png" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+            <input id="profileLogoUrl" type="url" oninput="previewDoctorLogo()" maxlength="1000" placeholder="https://example.com/clinic-logo.png" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
           </label>
         </div>
         <div class="flex items-center gap-2">
@@ -791,9 +791,13 @@
       <!-- DUAL PRINTABLE CONTAINER -->
       <div id="printablePrescriptionArea" style="display:none;" class="bg-white">
         <div style="border-bottom: 2px solid #0f766e; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start;">
-          <div>
-            <h1 style="font-size: 20px; font-weight: bold; color: #0f766e; margin: 0;" id="pdfClinicName">ClassicalAI_ver_3.0</h1>
-            <p style="margin: 2px 0; font-size: 11px; color: #4b5563;" id="pdfDocName">Classical Homeopathic Physician</p>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img id="pdfClinicLogo" alt="Clinic logo" style="display:none; width:56px; height:56px; object-fit:contain;">
+            <div>
+              <h1 style="font-size: 20px; font-weight: bold; color: #0f766e; margin: 0;" id="pdfClinicName">ClassicalAI_ver_3.0</h1>
+              <p style="margin: 2px 0; font-size: 11px; color: #4b5563;" id="pdfDocName">Classical Homeopathic Physician</p>
+              <p style="margin: 2px 0; font-size: 10px; color: #4b5563;" id="pdfClinicAddress"></p>
+            </div>
           </div>
           <div style="text-align: right; font-size: 11px; color: #4b5563;">
             <p style="margin: 0;">Date: <strong id="pdfPrescriptionDate"></strong></p>
