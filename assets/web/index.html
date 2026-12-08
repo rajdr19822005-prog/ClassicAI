@@ -695,6 +695,15 @@
               <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Repertorized</span>
             </div>
             <div id="repertoryCardsList" class="space-y-3"></div>
+            <section id="remedyComparisonSection" class="hidden border-2 border-indigo-200 bg-indigo-50/50 rounded-xl p-3 space-y-3" aria-live="polite">
+              <div>
+                <h3 class="text-xs font-extrabold text-indigo-950">Remedy Differential Comparison</h3>
+                <p class="text-[10px] text-slate-600 mt-1">Select two or more candidates above. Compare the available matching evidence, contradictions and AI-generated Materia Medica notes side by side. This is a clinician-review aid, not a prescription.</p>
+              </div>
+              <p id="remedyComparisonStatus" class="text-[10px] font-semibold text-indigo-900">No remedies selected.</p>
+              <div id="remedyComparisonGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+              <button type="button" id="clearRemedyComparison" class="text-[10px] font-bold text-indigo-800 underline">Clear comparison</button>
+            </section>
           </div>
 
           <div class="border-t pt-2">
