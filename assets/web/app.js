@@ -529,14 +529,17 @@
           caseFacts.push(`${label}: ${value}`);
         });
       }
+      const selectedRubricFacts = Array.isArray(selectedRubricsList)
+        ? selectedRubricsList.filter(item => typeof item === "string" && !item.startsWith("GNM:")).map(item => "Selected symptom: " + item)
+        : [];
       const approvedTerms = typeof window.getClassicAIApprovedNoteTerms === "function"
         ? window.getClassicAIApprovedNoteTerms() : [];
       const followupAnswers = [];
       document.querySelectorAll("#aiQuestionsList [data-followup-check]:checked").forEach(check => {
         const answer = document.querySelector(`[data-followup-answer="${check.dataset.followupCheck}"]`)?.value?.trim() || "";
-        if (answer) followupAnswers.push(`Follow-up — ${check.dataset.questionText}: ${answer}`);
+        followupAnswers.push(`Selected follow-up question (not a patient fact): ${check.dataset.questionText}. Patient answer: ${answer || "not yet provided"}`);
       });
-      const caseNarrative = [caseDetails, ...caseFacts, ...approvedTerms, ...followupAnswers].filter(Boolean).join("\n").slice(0, 7000);
+      const caseNarrative = [caseDetails, ...caseFacts, ...selectedRubricFacts, ...approvedTerms, ...followupAnswers].filter(Boolean).join("\n").slice(0, 7000);
       const requestPayload = JSON.stringify({
         diagnosis, age: document.getElementById("pAge")?.value || "",
         gender: document.getElementById("pGender")?.value || "",
