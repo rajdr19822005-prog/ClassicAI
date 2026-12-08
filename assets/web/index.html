@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f766e">
   <title>ClassicalAI_ver_3.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,6 +21,120 @@
     .gnm-card.selected strong { color: #7e22ce !important; }
     button { cursor: pointer; }
     button:active { transform: scale(0.97); }
+
+
+    /* Desktop / large-screen workspace: preserve the compact mobile layout below 900px. */
+    @media (min-width: 900px) {
+      body {
+        display: block;
+        background: #e8eef2;
+      }
+      .mobile-app-container {
+        width: 100%;
+        max-width: none;
+        min-height: 100vh;
+        margin: 0 auto;
+        overflow-x: clip;
+        padding-bottom: 104px;
+        box-shadow: none;
+      }
+      header > div:first-child {
+        max-width: 1680px;
+        margin: 0 auto;
+        padding: 18px 32px;
+      }
+      header h1 { max-width: 520px !important; font-size: 19px !important; }
+      header p { max-width: 520px !important; font-size: 13px !important; }
+      header button { font-size: 13px !important; padding: 9px 13px !important; }
+      header nav {
+        max-width: 1680px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header nav > div {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0 14px;
+      }
+      header nav button {
+        min-height: 40px;
+        padding: 9px 15px !important;
+        font-size: 13px !important;
+      }
+      main {
+        width: min(100% - 64px, 1600px);
+        margin: 0 auto;
+        padding: 30px 0 42px !important;
+      }
+      main > section {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 22px;
+      }
+      main > section > .bg-white,
+      main > section > .bg-slate-50,
+      main > section > .border {
+        min-width: 0;
+        padding: 24px !important;
+        border-radius: 18px;
+      }
+      main > section > .col-span-full,
+      main > section > [class*="w-full"] {
+        min-width: 0;
+      }
+      main > section > .bg-white:only-child,
+      main > section > .bg-slate-50:only-child {
+        grid-column: 1 / -1;
+      }
+      main h2 { font-size: 19px !important; }
+      main h3 { font-size: 16px !important; }
+      main label { font-size: 14px !important; }
+      main input, main select, main textarea {
+        min-height: 46px;
+        font-size: 15px !important;
+        padding: 10px 13px !important;
+      }
+      main button { min-height: 40px; font-size: 14px !important; }
+      main .text-\[9px\], main .text-\[10px\], main .text-\[11px\] {
+        font-size: 12px !important;
+      }
+      main .text-xs { font-size: 14px !important; }
+      main .text-sm { font-size: 15px !important; }
+      #bottomNavBar {
+        width: 100%;
+        max-width: none;
+        left: 0;
+        right: 0;
+        padding: 10px 32px;
+        background: rgba(255,255,255,.96);
+        backdrop-filter: blur(12px);
+      }
+      #bottomNavBar > div {
+        width: min(100%, 1200px);
+        margin: 0 auto;
+        gap: 16px;
+      }
+      #bottomNavBar button {
+        min-height: 48px;
+        font-size: 15px !important;
+      }
+      #authModal > div {
+        max-width: 460px !important;
+        border-radius: 22px;
+      }
+      #authModal h2 { font-size: 23px !important; }
+      #authModal label { font-size: 13px !important; }
+      #authModal input { min-height: 48px; font-size: 15px !important; }
+    }
+
+    @media (min-width: 1440px) {
+      main { width: min(100% - 96px, 1760px); }
+      main > section { gap: 28px; }
+      main > section > .bg-white,
+      main > section > .bg-slate-50 { padding: 30px !important; }
+    }
 
     @media print {
       body { background-color: #ffffff !important; }
@@ -146,7 +260,8 @@
     <header class="bg-teal-800 text-white shadow-md sticky top-0 z-30">
       <div class="px-3 py-2.5 flex justify-between items-center">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-teal-700 flex items-center justify-center border border-teal-500">
+          <img id="headerClinicLogo" src="" alt="Clinic logo" class="hidden w-9 h-9 rounded-lg object-contain bg-white p-0.5">
+          <div id="headerClinicLogoFallback" class="w-8 h-8 rounded-lg bg-teal-700 flex items-center justify-center border border-teal-500">
             <i class="fa-solid fa-staff-snake text-teal-300 text-sm"></i>
           </div>
           <div>
@@ -156,6 +271,7 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleDoctorProfile()" class="bg-teal-700 hover:bg-teal-600 text-teal-100 px-2 py-1 rounded-lg text-[10px] font-bold border border-teal-500" title="Doctor / clinic profile"><i class="fa-solid fa-user-doctor"></i> Profile</button>
           <button type="button" onclick="openHistoryModal()" class="bg-teal-700 hover:bg-teal-600 text-teal-100 px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 border border-teal-500">
             <i class="fa-solid fa-clock-rotate-left"></i> History
           </button>
@@ -169,6 +285,32 @@
           </button>
         </div>
       </div>
+
+      <section id="doctorProfilePanel" class="hidden bg-teal-950 border-t border-teal-700 p-3 space-y-2">
+        <div class="text-xs font-bold text-white">Doctor & Clinic Profile</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="text-[10px] text-teal-100">Doctor name
+            <input id="profileDoctorName" maxlength="120" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+          </label>
+          <label class="text-[10px] text-teal-100">Clinic name
+            <input id="profileClinicName" maxlength="160" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+          </label>
+          <label class="text-[10px] text-teal-100 sm:col-span-2">Clinic address
+            <textarea id="profileClinicAddress" rows="2" maxlength="500" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white"></textarea>
+          </label>
+          <div class="text-[10px] text-teal-100 sm:col-span-2 space-y-1">
+            <label for="profileLogoFile" class="block font-semibold">Upload clinic logo (PNG, JPEG or WebP; max 2 MB)</label>
+            <input id="profileLogoFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onchange="previewDoctorLogo()" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+            <p class="text-[9px] text-teal-300">Or use an existing public image URL:</p>
+            <input id="profileLogoUrl" type="url" oninput="previewDoctorLogo()" maxlength="1000" placeholder="https://example.com/clinic-logo.png" class="mt-1 w-full rounded-lg p-2 text-xs text-slate-900 bg-white">
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <img id="profileLogoPreview" alt="Logo preview" class="hidden w-12 h-12 object-contain rounded bg-white p-1">
+          <span id="profileSaveStatus" class="text-[10px] text-teal-100 flex-1"></span>
+          <button type="button" onclick="saveDoctorProfile()" class="bg-teal-500 hover:bg-teal-400 text-white font-bold px-3 py-2 rounded-lg text-xs">Save profile</button>
+        </div>
+      </section>
 
       <!-- 8-STEP HORIZONTAL SCROLL NAV -->
       <div class="bg-teal-900/95 border-t border-teal-700 overflow-x-auto whitespace-nowrap scrollbar-none py-1.5 px-2 flex gap-1.5 text-[10px]">
@@ -494,9 +636,9 @@
 
           <div class="border-t pt-2">
             <label class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
-              <i class="fa-solid fa-pen-to-square text-teal-700"></i> Other Symptoms / Miasmatic Notes (Page 6)
+              <i class="fa-solid fa-pen-to-square text-teal-700"></i> Other Clinical History / Context (Page 6)
             </label>
-            <textarea id="pOtherStep6" rows="2" placeholder="माहवारी के लक्षण, मियाज़्म, दबी हुई बीमारियां..." class="w-full mt-1 border rounded-xl p-2 text-xs bg-slate-50"></textarea>
+            <textarea id="pOtherStep6" rows="2" placeholder="महत्वपूर्ण clinical history, prior evaluations, confirmed negatives..." class="w-full mt-1 border rounded-xl p-2 text-xs bg-slate-50"></textarea>
           </div>
         </div>
       </section>
@@ -506,27 +648,40 @@
           <div class="flex justify-between items-center border-b pb-2">
             <div>
               <h2 class="font-bold text-xs text-indigo-950">Step 7: AI Repertorisation & Totality Analysis</h2>
-              <p class="text-[10px] text-slate-500">AI-assisted rubric analysis • VES separate layer • GNM independent</p>
+              <p class="text-[10px] text-slate-500">Characteristic symptom analysis • VES excluded from ranking • No verified repertory corpus</p>
             </div>
             <span class="text-[9px] bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded font-bold">Second Last Page</span>
+          </div>
+
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2">
+            <label for="aiCaseDetails" class="block text-[11px] font-bold text-indigo-950">Additional Case Details</label>
+            <p class="text-[10px] leading-relaxed text-slate-600">Enter only patient-reported facts. Include complaint, location, sensation, intensity, onset and chronology; aggravations/ameliorations; concomitants; mental and physical generals; sleep, appetite, thirst, thermal state, perspiration, cravings/aversions; causation if clearly reported; and relevant negatives or contradictions. Hindi or English is accepted. Do not include patient-identifying information.</p>
+            <textarea id="aiCaseDetails" rows="7" maxlength="7000" class="w-full border border-indigo-200 rounded-xl p-2.5 text-xs bg-white" placeholder="Chief complaint and duration:\nLocation and sensation:\nIntensity / frequency:\nAggravation / amelioration:\nConcomitants:\nOnset, chronology and possible cause:\nMental / emotional generals:\nPhysical generals (thermal, thirst, appetite, sleep, perspiration, cravings):\nRelevant history, confirmed negatives and contradictions:\nWhat remains unclear:"></textarea>
+            <p class="text-[9px] text-slate-500">This narrative is combined with the existing case fields and sent securely to the AI analysis service.</p>
           </div>
 
           <button type="button" onclick="executeAIRepertorization()" class="w-full bg-gradient-to-r from-teal-700 via-indigo-700 to-teal-800 hover:from-teal-800 hover:to-indigo-800 text-white font-bold py-3.5 rounded-xl shadow-lg text-xs flex items-center justify-center gap-2">
             <i class="fa-solid fa-brain text-sm"></i> Run Repertorization & Generate Totality Matrix (-1 Token)
           </button>
 
-          <!-- AI SUGGESTED QUESTIONS -->
-          <div id="aiSuggestedQuestionsBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-1.5">
+          <div id="aiCompletenessWarning" class="hidden rounded-xl border border-amber-400 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-950" role="alert"></div>
+          <!-- AI FOLLOW-UP QUESTIONS: SELECT AND ANSWER BEFORE A RE-RUN -->
+          <div id="aiSuggestedQuestionsBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
             <span class="text-[10px] font-bold uppercase text-amber-900 flex items-center gap-1">
-              <i class="fa-solid fa-circle-question text-amber-600"></i> AI & VES Missing Questions Analysis:
+              <i class="fa-solid fa-circle-question text-amber-600"></i> Suggested follow-up questions — select relevant questions and enter the patient's answers:
             </span>
-            <div id="aiQuestionsList" class="text-[11px] text-amber-950 space-y-1"></div>
+            <div id="aiQuestionsList" class="text-[11px] text-amber-950 space-y-2"></div>
+            <button type="button" onclick="executeAIRepertorization()" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-2 rounded-lg text-[10px]">Re-run analysis with selected answers</button>
+          </div>
+          <div id="aiRubricSuggestionsBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1.5">
+            <span class="text-[10px] font-bold uppercase text-sky-900">Suggested repertory-style rubric search phrases (unverified)</span>
+            <ul id="aiRubricSuggestionsList" class="list-disc pl-4 text-[11px] text-sky-950 space-y-1"></ul>
           </div>
 
           <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
             <div class="flex justify-between items-center">
               <span class="text-[10px] font-bold uppercase text-slate-500">Selected Totality Rubrics (<span id="totalityCount">0</span>):</span>
-              <span class="text-[9px] text-teal-700 font-bold">Synthesis & GNM Base</span>
+              <span class="text-[9px] text-teal-700 font-bold">Manual symptom selections</span>
             </div>
             <div id="selectedRubricsChips" class="flex flex-wrap gap-1 text-[10px] text-teal-900 font-medium">
               <span class="bg-white border px-2 py-0.5 rounded-md text-slate-400">Please select symptoms from earlier pages</span>
@@ -543,6 +698,15 @@
               <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Repertorized</span>
             </div>
             <div id="repertoryCardsList" class="space-y-3"></div>
+            <section id="remedyComparisonSection" class="hidden border-2 border-indigo-200 bg-indigo-50/50 rounded-xl p-3 space-y-3" aria-live="polite">
+              <div>
+                <h3 class="text-xs font-extrabold text-indigo-950">Remedy Differential Comparison</h3>
+                <p class="text-[10px] text-slate-600 mt-1">Select two or more candidates above. Compare the available matching evidence, contradictions and AI-generated Materia Medica notes side by side. This is a clinician-review aid, not a prescription.</p>
+              </div>
+              <p id="remedyComparisonStatus" class="text-[10px] font-semibold text-indigo-900">No remedies selected.</p>
+              <div id="remedyComparisonGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+              <button type="button" id="clearRemedyComparison" class="text-[10px] font-bold text-indigo-800 underline">Clear comparison</button>
+            </section>
           </div>
 
           <div class="border-t pt-2">
@@ -639,9 +803,13 @@
       <!-- DUAL PRINTABLE CONTAINER -->
       <div id="printablePrescriptionArea" style="display:none;" class="bg-white">
         <div style="border-bottom: 2px solid #0f766e; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start;">
-          <div>
-            <h1 style="font-size: 20px; font-weight: bold; color: #0f766e; margin: 0;" id="pdfClinicName">ClassicalAI_ver_3.0</h1>
-            <p style="margin: 2px 0; font-size: 11px; color: #4b5563;" id="pdfDocName">Classical Homeopathic Physician</p>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img id="pdfClinicLogo" alt="Clinic logo" style="display:none; width:56px; height:56px; object-fit:contain;">
+            <div>
+              <h1 style="font-size: 20px; font-weight: bold; color: #0f766e; margin: 0;" id="pdfClinicName">ClassicalAI_ver_3.0</h1>
+              <p style="margin: 2px 0; font-size: 11px; color: #4b5563;" id="pdfDocName">Classical Homeopathic Physician</p>
+              <p style="margin: 2px 0; font-size: 10px; color: #4b5563;" id="pdfClinicAddress"></p>
+            </div>
           </div>
           <div style="text-align: right; font-size: 11px; color: #4b5563;">
             <p style="margin: 0;">Date: <strong id="pdfPrescriptionDate"></strong></p>
@@ -664,7 +832,7 @@
 
         <div style="margin-bottom: 16px;">
           <h3 style="font-size: 13px; font-weight: bold; border-bottom: 1.5px solid #0f766e; padding-bottom: 3px; color: #0f766e; margin-bottom: 8px;">
-            2. Synthesis Treasure & VES Repertorization Sheet (Top 5 Matches)
+            2. AI Repertorization Summary (Top 5 Candidates)
           </h3>
           <div style="font-size: 10px; margin-bottom: 6px; color: #374151;">
             <strong>Covered Rubrics & GNM Conflicts:</strong> <span id="pdfRubricsList">Constitutional Generals</span>
@@ -680,6 +848,13 @@
             <tbody id="pdfRepertoryTableBody"></tbody>
           </table>
         </div>
+
+        <section id="pdfAIDifferentialSection" style="margin-bottom: 16px; page-break-inside: auto;">
+          <h3 style="font-size: 13px; font-weight: bold; border-bottom: 1.5px solid #4f46e5; padding-bottom: 3px; color: #3730a3; margin-bottom: 8px;">3. AI Remedy Differential Analysis</h3>
+          <p id="pdfAICompletenessWarning" style="font-size: 10px; color: #92400e; white-space: pre-line; margin: 0 0 6px 0;"></p>
+          <div id="pdfAIDifferentialList" style="display: grid; grid-template-columns: 1fr; gap: 8px;"></div>
+          <p style="font-size: 9px; color: #64748b; margin-top: 6px;">Decision-support only. Scores are heuristic, not probabilities. AI-generated comparisons are unverified and are not a prescription or evidence of treatment efficacy.</p>
+        </section>
 
         <div style="margin-bottom: 14px; background: #fffbeb; border: 1px solid #fef3c7; border-radius: 6px; padding: 8px 10px;">
           <h4 style="font-size: 11.5px; font-weight: bold; color: #92400e; margin: 0 0 4px 0;">Diet & Lifestyle Restrictions (परहेज एवं निर्देश):</h4>

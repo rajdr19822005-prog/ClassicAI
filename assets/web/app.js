@@ -8,91 +8,6 @@
     // YOUR ACTIVE LIVE RAZORPAY KEY
     const RAZORPAY_KEY_ID = ""; // Set only after backend-verified checkout is implemented.
 
-    // MATERIA MEDICA DATABASE WITH SYNTHESIS TREASURE, VES, GNM & EXTENSIVE KEYWORDS
-    const materiaMedicaRepo = [
-      {
-        name: "Lycopodium Clavatum",
-        thermal: "Hot / Ambithermal",
-        miasm: "Psora-Sycosis",
-        vesAffinity: "Liver & Right Side Dominant, High Intellectual with Emotional Insecurity",
-        gnmMatches: ["GNM: Indigestible Morsel Conflict (Endoderm / Gut)", "GNM: Territorial Anger Conflict (Ectoderm / Bile/Stomach)"],
-        keywords: ["gas", "flatulence", "bloating", "liver", "right", "sweet", "warm", "4-8", "evening", "kidney", "stone", "intellectual", "erectile", "impotence", "hair", "belching", "fullness", "pet", "dard"],
-        keySymptoms: ["Desire: Sweets & Sugar", "Desire: Warm Food & Warm Drinks", "Side: Right-sided", "Aggravation: 4 to 8 PM", "Severe Flatulence & Gas in lower abdomen (4-8 PM)", "Kidney Stone: Right-sided sharp renal colic", "Thirsty (बड़ी मात्रा में पानी)"],
-        shortNote: "Synthesis Gr-4 in 4-8 PM agg, right to left. GNM: Territorial anger & indigestible conflict."
-      },
-      {
-        name: "Natrum Muriaticum",
-        thermal: "Hot",
-        miasm: "Psora-Syphilitic",
-        vesAffinity: "Deep Emotional Closed State, Ailments from Silent Grief (VES Level 4-6)",
-        gnmMatches: ["GNM: Separation Conflict (Ectoderm / Skin/Epidermis)", "GNM: Existence / Refugee / Abandonment (Kidney Collecting Tubules)"],
-        keywords: ["grief", "sad", "weep", "salt", "sun", "headache", "migraine", "alone", "consolation", "dry", "skin", "eczema", "hair", "anemia", "dhup", "sir dard", "chup", "ronaa"],
-        keySymptoms: ["Desire: Salt & Extra salty", "Consolation Aggravates", "Sensitive to Sun / Heat of Sun", "Never Well Since: Grief / Emotional Shock", "Headache aggravated by Sun exposure", "Aversion: Bread", "Observation: Serious, Despair, Sad"],
-        shortNote: "Synthesis Gr-4 in silent grief & sun agg. GNM: Severe separation & abandonment conflict."
-      },
-      {
-        name: "Arsenicum Album",
-        thermal: "Chilly",
-        miasm: "Psora-Syphilitic",
-        vesAffinity: "Extreme Anxiety of Health, Fastidiousness, Restlessness (VES Keynote King)",
-        gnmMatches: ["GNM: Death-Fright / Suffocation (Endoderm / Lung Alveoli)", "GNM: Existence / Refugee / Abandonment (Kidney Collecting Tubules)"],
-        keywords: ["anxiety", "restless", "fear", "death", "fastidious", "clean", "ocd", "midnight", "burning", "warm", "asthma", "diarrhea", "poison", "chinta", "bechaini", "jalan", "safai"],
-        keySymptoms: ["Fastidious: Extreme Neatness / OCD", "Small sips, frequent (घूंट-घूंट प्यास)", "Aggravation: Midnight 12-2 AM", "Desire: Warm Food & Warm Drinks", "Asthma worse between 12 to 2 AM", "Disturbed Sleep, Wakes with anxiety", "Fear of Solitude & Darkness"],
-        shortNote: "Synthesis Gr-4 in midnight agg & burning amel heat. GNM: Death-fright & panic."
-      },
-      {
-        name: "Pulsatilla Nigricans",
-        thermal: "Hot (Craves Open Air)",
-        miasm: "Psora-Sycosis",
-        vesAffinity: "Mild, Gentle, Weeping Mood, Seeking Sympathy (VES Group A-B)",
-        gnmMatches: ["GNM: Separation Conflict (Ectoderm / Skin/Epidermis)", "GNM: Indigestible Morsel Conflict (Endoderm / Gut)"],
-        keywords: ["mild", "gentle", "weep", "cry", "sympathy", "fat", "butter", "thirstless", "open air", "changeable", "pcod", "menses", "delayed", "catarrh", "hava", "pyas", "santwana"],
-        keySymptoms: ["Observation: Timid, Hesitant, Slow", "Consolation Ameliorates (Craves sympathy)", "Aversion: Meat & Fatty Foods", "Thirstless (प्यास बिल्कुल नहीं)", "PCOD with Delayed, Scanty Menses", "Onset: Gradual & Insidious"],
-        shortNote: "Synthesis Gr-4 in thirstlessness & open air amel. GNM: Abandonment/separation without bitterness."
-      },
-      {
-        name: "Nux Vomica",
-        thermal: "Chilly",
-        miasm: "Psora",
-        vesAffinity: "Type-A Workaholic, Hypersensitive, Abusing Stimulants (VES Toxic Group)",
-        gnmMatches: ["GNM: Territorial Anger Conflict (Ectoderm / Bile/Stomach)", "GNM: Indigestible Morsel Conflict (Endoderm / Gut)"],
-        keywords: ["angry", "irritable", "spicy", "chilli", "coffee", "alcohol", "constipation", "urging", "gastric", "acidity", "morning", "antibiotic", "insomnia", "gussa", "kabz", "mirch"],
-        keySymptoms: ["Observation: Bold, Fast, Hurried", "Violent Anger, Throws things", "AWOTA: Angry When Obliged To Answer", "Desire: Spicy & Pungent", "Acidity, GERD & Sour Eructations after meals", "Suppression: Recurrent Antibiotics / Steroids", "Aggravation: Morning on waking"],
-        shortNote: "Synthesis Gr-4 in ineffectual urging & irritability. GNM: Intense territorial rivalry & anger."
-      },
-      {
-        name: "Phosphorus",
-        thermal: "Chilly / Ambithermal",
-        miasm: "Tubercular",
-        vesAffinity: "Open, Clairvoyant, Diffuse Energy, Impressionable (VES Level 2-4)",
-        gnmMatches: ["GNM: Separation Conflict (Ectoderm / Skin/Epidermis)", "GNM: Death-Fright / Suffocation (Endoderm / Lung Alveoli)"],
-        keywords: ["cold drink", "ice", "bleed", "hemorrhage", "thunder", "dark", "fear", "tall", "slender", "left", "cough", "hoarse", "throat", "hair fall", "thand", "barf", "khansi"],
-        keySymptoms: ["Desire: Ice-cold Drinks & Ice", "Fear of Solitude & Darkness", "Side: Left-sided", "Thirsty (बड़ी मात्रा में पानी)", "Never Well Since: Grief / Emotional Shock", "Sensitive to Strong Light"],
-        shortNote: "Synthesis Gr-4 craving cold drinks & bleeding tendency. GNM: Fear of losing boundary."
-      },
-      {
-        name: "Lachesis Muta",
-        thermal: "Hot",
-        miasm: "Syphilitic",
-        vesAffinity: "Left to Right, Suspicious, Loquacious, Extreme Suffocation (VES High Intensity)",
-        gnmMatches: ["GNM: Attack / Defilement Conflict (Mesoderm / Corium)", "GNM: Territorial Anger Conflict (Ectoderm / Bile/Stomach)"],
-        keywords: ["tight", "neck", "collar", "choke", "sleep", "jealous", "suspicious", "talk", "left", "menopause", "flush", "purplish", "throat", "gala", "tang", "neend"],
-        keySymptoms: ["Intolerance to Tight Clothing (Neck/Waist)", "Side: Left-sided", "Aggravation: Midnight 12-2 AM", "Violent Anger, Throws things", "Hot Flushes with mood swings during Menopause"],
-        shortNote: "Synthesis Gr-4 intolerance to constriction & agg after sleep. GNM: Territorial threat."
-      },
-      {
-        name: "Thuja Occidentalis",
-        thermal: "Chilly",
-        miasm: "Sycosis",
-        vesAffinity: "Fixed Ideas, Sycotic Overgrowth, Bad Effects of Vaccination (VES Miasmatic Core)",
-        gnmMatches: ["GNM: Attack / Defilement Conflict (Mesoderm / Corium)", "GNM: Self-Devaluation Conflict (New Mesoderm / Bones/Joints)"],
-        keywords: ["wart", "mole", "vaccine", "growth", "tumor", "polyp", "tea", "onion", "left", "dandruff", "perspiration", "sweetish", "fixed idea", "massa", "tika"],
-        keySymptoms: ["Suppression: Skin Eruptions suppressed by Ointments", "Multiple Warts on face, hands and neck", "Suppression: Recurrent Antibiotics / Steroids", "Dreams of Falling, Dead bodies, Snakes", "Aversion: Meat & Fatty Foods"],
-        shortNote: "Synthesis Gr-4 in warts & sycosis. GNM: Defilement, feeling unclean/damaged."
-      }
-    ];
-
-
     // Safely update optional UI elements so missing hidden/modal elements cannot crash the app.
     function setText(id, value) {
       const element = document.getElementById(id);
@@ -105,6 +20,7 @@
     let currentStep = 1;
     let selectedRubricsList = [];
     let latestTop5Remedies = [];
+    let selectedRemedyComparison = [];
     let basicSubscriptionActive = false;
     let subscriptionCheckPending = false;
     let basicSubscriptionCheckoutEnabled = false;
@@ -245,7 +161,7 @@
         if (error || !data.user) throw new Error("ईमेल या पासवर्ड सही नहीं है।");
         const { data: doctor, error: profileError } = await supabaseClient
           .from("doctors")
-          .select("id, doctor_name, clinic_name, reg_no, ai_tokens, status")
+          .select("id, doctor_name, clinic_name, clinic_address, logo_url, reg_no, ai_tokens, status")
           .eq("auth_user_id", data.user.id)
           .eq("status", "Active")
           .maybeSingle();
@@ -275,7 +191,7 @@
         if (!session?.user) return;
         const { data: doctor, error } = await supabaseClient
           .from("doctors")
-          .select("id, doctor_name, clinic_name, reg_no, ai_tokens, status")
+          .select("id, doctor_name, clinic_name, clinic_address, logo_url, reg_no, ai_tokens, status")
           .eq("auth_user_id", session.user.id)
           .eq("status", "Active")
           .maybeSingle();
@@ -306,7 +222,17 @@
 
       setText("headerClinic", currentDoctor.clinic_name || "ClassicalAI_ver_3.0");
       setText("headerDoc", `${currentDoctor.doctor_name} (${currentDoctor.reg_no})`);
+      const logo = document.getElementById("headerClinicLogo");
+      const logoFallback = document.getElementById("headerClinicLogoFallback");
+      if (logo) {
+        const safeLogo = /^https?:\/\//i.test(currentDoctor.logo_url || "") ? currentDoctor.logo_url : "";
+        logo.src = safeLogo;
+        logo.classList.toggle("hidden", !safeLogo);
+        if (logoFallback) logoFallback.classList.toggle("hidden", !!safeLogo);
+        logo.onerror = () => { logo.classList.add("hidden"); logoFallback?.classList.remove("hidden"); };
+      }
       setText("headerTokenCount", currentDoctor.ai_tokens ?? 0);
+      populateDoctorProfile();
       setText("walletModalTokens", currentDoctor.ai_tokens ?? 0);
 
       onDiagnosisChange();
@@ -324,7 +250,102 @@
       }
     }
 
-    async function logoutApp() {
+    function populateDoctorProfile() {
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value || ""; };
+      set("profileDoctorName", currentDoctor?.doctor_name);
+      set("profileClinicName", currentDoctor?.clinic_name);
+      set("profileClinicAddress", currentDoctor?.clinic_address);
+      set("profileLogoUrl", currentDoctor?.logo_url);
+      const fileInput = document.getElementById("profileLogoFile");
+      if (fileInput) fileInput.value = "";
+      previewDoctorLogo();
+    }
+
+    function previewDoctorLogo() {
+      const file = document.getElementById("profileLogoFile")?.files?.[0];
+      const url = document.getElementById("profileLogoUrl")?.value?.trim() || "";
+      const preview = document.getElementById("profileLogoPreview");
+      if (!preview) return;
+      if (file && ["image/png", "image/jpeg", "image/webp"].includes(file.type) && file.size <= 2 * 1024 * 1024) {
+        if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+        const objectUrl = URL.createObjectURL(file);
+        preview.dataset.objectUrl = objectUrl;
+        preview.src = objectUrl;
+        preview.classList.remove("hidden");
+        return;
+      }
+      if (preview.dataset.objectUrl) {
+        URL.revokeObjectURL(preview.dataset.objectUrl);
+        delete preview.dataset.objectUrl;
+      }
+      preview.src = /^https?:\/\//i.test(url) ? url : "";
+      preview.classList.toggle("hidden", !preview.src);
+    }
+
+    function toggleDoctorProfile() {
+      const panel = document.getElementById("doctorProfilePanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) populateDoctorProfile();
+    }
+
+    async function saveDoctorProfile() {
+      if (!currentDoctor || demoMode || !supabaseClient) { alert("Sign in to an active doctor account to save profile details."); return; }
+      const status = document.getElementById("profileSaveStatus");
+      const file = document.getElementById("profileLogoFile")?.files?.[0] || null;
+      let logoUrl = document.getElementById("profileLogoUrl")?.value?.trim() || "";
+      if (file && !["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        if (status) status.textContent = "Choose a PNG, JPEG or WebP image.";
+        return;
+      }
+      if (file && file.size > 2 * 1024 * 1024) {
+        if (status) status.textContent = "Logo must be 2 MB or smaller.";
+        return;
+      }
+      if (status) status.textContent = file ? "Uploading logo…" : "Saving…";
+      try {
+        if (file) {
+          const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+          if (userError || !user) throw new Error("Your login session has expired. Sign in again.");
+          const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+          const objectPath = user.id + "/clinic-logo." + extension;
+          const { error: uploadError } = await supabaseClient.storage
+            .from("classicai-clinic-logos")
+            .upload(objectPath, file, { cacheControl: "3600", contentType: file.type, upsert: true });
+          if (uploadError) throw uploadError;
+          const { data: publicData } = supabaseClient.storage.from("classicai-clinic-logos").getPublicUrl(objectPath);
+          logoUrl = publicData?.publicUrl || "";
+          if (!logoUrl) throw new Error("Logo uploaded but its public URL could not be created.");
+        }
+        const payload = {
+          p_doctor_name: document.getElementById("profileDoctorName")?.value?.trim() || "",
+          p_clinic_name: document.getElementById("profileClinicName")?.value?.trim() || "",
+          p_clinic_address: document.getElementById("profileClinicAddress")?.value?.trim() || "",
+          p_logo_url: logoUrl
+        };
+        if (status) status.textContent = "Saving profile…";
+        const { data, error } = await supabaseClient.rpc("update_own_doctor_profile", payload);
+        if (error) throw error;
+        Object.assign(currentDoctor, data || {});
+        setText("headerClinic", currentDoctor.clinic_name || "ClassicalAI_ver_3.0");
+        setText("headerDoc", `${currentDoctor.doctor_name} (${currentDoctor.reg_no})`);
+        const logo = document.getElementById("headerClinicLogo");
+        const fallback = document.getElementById("headerClinicLogoFallback");
+        const url = currentDoctor.logo_url || "";
+        if (logo) { logo.src = url; logo.classList.toggle("hidden", !url); logo.onerror = () => { logo.classList.add("hidden"); fallback?.classList.remove("hidden"); }; }
+        if (fallback) fallback.classList.toggle("hidden", !!url);
+        const urlInput = document.getElementById("profileLogoUrl");
+        if (urlInput) urlInput.value = url;
+        const fileInput = document.getElementById("profileLogoFile");
+        if (fileInput) fileInput.value = "";
+        previewDoctorLogo();
+        if (status) status.textContent = "Profile and clinic logo saved.";
+      } catch (error) {
+        if (status) status.textContent = error?.message || "Could not save profile.";
+      }
+    }
+
+        async function logoutApp() {
       currentDoctor = null;
       basicSubscriptionActive = false;
       subscriptionCheckPending = false;
@@ -532,28 +553,73 @@
       const thirst = document.getElementById("pThirstVal")?.value || "";
       const diagnosis = document.getElementById("pDiagnosis")?.value || "";
       const vesLevel = document.getElementById("vesLevel")?.value || "";
-      if (!thermal || !thirst || !diagnosis || !vesLevel || selectedRubricsList.length === 0) {
-        alert("Complete the required case fields and select at least one repertory symptom before running AI repertorisation.");
-        return;
+      const requestStorageKey = "classicai_repertorization_request_" + String(currentDoctor.id);
+      const requestFingerprintKey = requestStorageKey + "_fingerprint";
+      const requestPayloadKey = requestStorageKey + "_payload";
+      const caseDetails = document.getElementById("aiCaseDetails")?.value?.trim() || "";
+      const caseFacts = [];
+      // Gather every non-identifying clinical entry across the case workflow.
+      for (let step = 1; step <= 6; step++) {
+        const view = document.getElementById(`stepView${step}`);
+        if (!view) continue;
+        view.querySelectorAll("input, select, textarea").forEach(field => {
+          if (!field.id || ["pName","pPhone","pAge","pGender","aiCaseDetails","rxFollowup"].includes(field.id)) return;
+          if (field.id === "pOtherStep5") return; // GNM conflict narratives are not repertory evidence.
+          const value = String(field.value || "").trim();
+          if (!value) return;
+          const label = view.querySelector(`label[for="${field.id}"]`)?.textContent?.trim() ||
+            field.closest("label")?.textContent?.trim() || field.id;
+          caseFacts.push(`${label}: ${value}`);
+        });
       }
-
-      let otherSymptoms = [];
-      for (let i = 1; i <= 8; i++) {
-        const field = document.getElementById(`pOtherStep${i}`);
-        if (field?.value?.trim()) otherSymptoms.push(field.value.trim());
-      }
+      const selectedRubricFacts = Array.isArray(selectedRubricsList)
+        ? selectedRubricsList.filter(item => typeof item === "string" && !item.startsWith("GNM:")).map(item => "Selected symptom: " + item)
+        : [];
       const approvedTerms = typeof window.getClassicAIApprovedNoteTerms === "function"
         ? window.getClassicAIApprovedNoteTerms() : [];
-      otherSymptoms = otherSymptoms.concat(approvedTerms);
-      const requestStorageKey = "classicai_repertorization_request_" + String(currentDoctor.id);
+      const followupAnswers = [];
+      document.querySelectorAll("#aiQuestionsList [data-followup-check]:checked").forEach(check => {
+        const answer = document.querySelector(`[data-followup-answer="${check.dataset.followupCheck}"]`)?.value?.trim() || "";
+        followupAnswers.push(`Selected follow-up question (not a patient fact): ${check.dataset.questionText}. Patient answer: ${answer || "not yet provided"}`);
+      });
+      const caseNarrative = [caseDetails, ...caseFacts, ...selectedRubricFacts, ...approvedTerms, ...followupAnswers].filter(Boolean).join("\n").slice(0, 7000);
+      const requestPayload = JSON.stringify({
+        diagnosis, age: document.getElementById("pAge")?.value || "",
+        gender: document.getElementById("pGender")?.value || "",
+        narrative: caseNarrative, thermal, thirst, vesLevel,
+        selectedFollowupAnswers: followupAnswers
+      });
+      let requestFingerprint = "";
+      try {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(requestPayload));
+        requestFingerprint = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+      } catch (_) {}
       let requestId = "";
-      try { requestId = sessionStorage.getItem(requestStorageKey) || ""; } catch (_) {}
+      let storedFingerprint = "";
+      let storedPayload = "";
+      try {
+        requestId = sessionStorage.getItem(requestStorageKey) || "";
+        storedFingerprint = sessionStorage.getItem(requestFingerprintKey) || "";
+        storedPayload = sessionStorage.getItem(requestPayloadKey) || "";
+      } catch (_) {}
+      const samePendingPayload = requestFingerprint
+        ? storedFingerprint === requestFingerprint
+        : storedPayload === requestPayload;
+      if (!samePendingPayload) {
+        requestId = "";
+        window.__classicaiPendingRepertorizationRequestId = "";
+      }
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
-        requestId = window.__classicaiPendingRepertorizationRequestId || "";
+        requestId = samePendingPayload ? (window.__classicaiPendingRepertorizationRequestId || "") : "";
       }
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) requestId = crypto.randomUUID();
       window.__classicaiPendingRepertorizationRequestId = requestId;
-      try { sessionStorage.setItem(requestStorageKey, requestId); } catch (_) {}
+      try {
+        sessionStorage.setItem(requestStorageKey, requestId);
+        sessionStorage.setItem(requestPayloadKey, requestPayload);
+        if (requestFingerprint) sessionStorage.setItem(requestFingerprintKey, requestFingerprint);
+        else sessionStorage.removeItem(requestFingerprintKey);
+      } catch (_) {}
 
       const button = document.querySelector('[onclick="executeAIRepertorization()"]');
       window.__classicaiRepertorizationRunning = true;
@@ -568,12 +634,12 @@
           body: {
             request_id: requestId,
             diagnosis_category: diagnosis,
-            selected_rubrics: [...selectedRubricsList],
-            other_symptoms: otherSymptoms.join("\\n").slice(0, 5000),
+            case_age: document.getElementById("pAge")?.value || "",
+            case_gender: document.getElementById("pGender")?.value || "",
+            case_narrative: caseNarrative,
             thermal,
             thirst,
-            ves_level: vesLevel,
-            candidate_remedies: materiaMedicaRepo
+            ves_level: vesLevel
           }
         });
         if (error || !data?.success || !Array.isArray(data.top_remedies)) {
@@ -596,20 +662,50 @@
         setText("headerTokenCount", currentDoctor.ai_tokens);
         setText("walletModalTokens", currentDoctor.ai_tokens);
         window.__classicaiPendingRepertorizationRequestId = "";
-        try { sessionStorage.removeItem(requestStorageKey); } catch (_) {}
+        try { sessionStorage.removeItem(requestStorageKey); sessionStorage.removeItem(requestFingerprintKey); } catch (_) {}
 
         const missing = Array.isArray(data.missing_questions) ? data.missing_questions : [];
-        const gnm = Array.isArray(data.gnm_observations) ? data.gnm_observations : [];
         const qBox = document.getElementById("aiSuggestedQuestionsBox");
         const qList = document.getElementById("aiQuestionsList");
         if (qList) {
-          qList.textContent = [
-            data.summary || "AI analysis completed.",
-            ...missing.map(q => "Question: " + q),
-            ...gnm.map(note => "GNM (separate hypothesis): " + note)
-          ].join("\\n");
+          qList.replaceChildren();
+          const summary = document.createElement("p");
+          summary.className = "text-[11px] text-amber-950 whitespace-pre-wrap";
+          summary.textContent = data.summary || "Analysis completed.";
+          qList.append(summary);
+          missing.forEach((question, index) => {
+            const row = document.createElement("label");
+            row.className = "block rounded-lg bg-white/80 border border-amber-200 p-2 space-y-1";
+            const top = document.createElement("span");
+            top.className = "flex gap-2 items-start font-semibold";
+            const check = document.createElement("input");
+            check.type = "checkbox"; check.dataset.followupCheck = String(index);
+            check.dataset.questionText = String(question); check.className = "mt-0.5";
+            const text = document.createElement("span"); text.textContent = String(question);
+            top.append(check, text);
+            const answer = document.createElement("input");
+            answer.type = "text"; answer.maxLength = 500;
+            answer.placeholder = "Enter patient's answer (optional)";
+            answer.dataset.followupAnswer = String(index);
+            answer.className = "w-full border rounded-md p-1.5 text-[10px]";
+            answer.addEventListener("focus", () => { check.checked = true; });
+            row.append(top, answer); qList.append(row);
+          });
         }
-        qBox?.classList.remove("hidden");
+        qBox?.classList.toggle("hidden", missing.length === 0);
+        const warning = document.getElementById("aiCompletenessWarning");
+        if (warning) {
+          warning.textContent = data.completeness_warning || "Case completeness has not been independently validated. Review missing information and contradictions before clinical interpretation.";
+          warning.classList.remove("hidden");
+        }
+        const rubricBox = document.getElementById("aiRubricSuggestionsBox");
+        const rubricList = document.getElementById("aiRubricSuggestionsList");
+        const rubrics = Array.isArray(data.rubric_suggestions) ? data.rubric_suggestions : [];
+        if (rubricList) {
+          rubricList.replaceChildren();
+          rubrics.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); rubricList.append(li); });
+        }
+        rubricBox?.classList.toggle("hidden", rubrics.length === 0);
 
         latestTop5Remedies = data.top_remedies.slice(0, 5).map(r => ({
           name: String(r.name || ""),
@@ -640,8 +736,9 @@
           const pick = document.createElement("button");
           pick.type = "button";
           pick.className = "bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-lg text-[10px]";
-          pick.textContent = "Pick for Rx";
-          pick.addEventListener("click", () => pickRemedyForPrescription(remedy.name));
+          pick.textContent = selectedRemedyComparison.includes(remedy.name) ? "✓ Added to comparison" : "Add to comparison";
+          pick.setAttribute("aria-pressed", selectedRemedyComparison.includes(remedy.name) ? "true" : "false");
+          pick.addEventListener("click", () => toggleRemedyComparison(remedy.name));
           heading.append(titleWrap, pick);
           card.append(heading);
 
@@ -672,16 +769,13 @@
           (data.dataset_scope || "Candidate scope: current mobile remedy catalogue.") +
           (warnings.length ? " Limitations: " + warnings.join(" ") : "");
         container.prepend(disclaimer);
-        const gnmNotice = document.createElement("p");
-        gnmNotice.className = "text-[10px] text-purple-900 bg-purple-50 border border-purple-200 rounded-lg p-2";
-        gnmNotice.textContent = "GNM is shown as a separate hypothesis layer and does not increase remedy scores or establish disease causation.";
-        container.insertBefore(gnmNotice, disclaimer.nextSibling);
-
         const topRemedy = latestTop5Remedies[0]?.name;
         if (topRemedy && typeof generateAIDietRestrictions === "function") {
           document.getElementById("rxParhez").value = generateAIDietRestrictions(topRemedy, diagnosis);
         }
         document.getElementById("repertorySheetContainer")?.classList.remove("hidden");
+        selectedRemedyComparison = [];
+        renderRemedyComparison();
       } catch (error) {
         console.error("ClassicAI AI repertorisation failed:", error);
         alert("AI repertorisation could not finish: " + (error?.message || "Unexpected error") +
@@ -694,6 +788,73 @@
           delete button.dataset.originalLabel;
         }
       }
+    }
+
+    function toggleRemedyComparison(remedyName) {
+      if (!latestTop5Remedies.some(item => item.name === remedyName)) return;
+      if (selectedRemedyComparison.includes(remedyName)) {
+        selectedRemedyComparison = selectedRemedyComparison.filter(name => name !== remedyName);
+      } else {
+        selectedRemedyComparison = [...selectedRemedyComparison, remedyName];
+      }
+      renderRemedyComparison();
+      // Refresh the candidate action labels without changing notes or prescription fields.
+      const cards = document.getElementById("repertoryCardsList");
+      if (cards) {
+        cards.querySelectorAll("article").forEach(card => {
+          const title = card.querySelector("h4")?.textContent || "";
+          const name = title.replace(/^\\d+\\.\\s*/, "");
+          const button = card.querySelector("button");
+          if (button) {
+            const selected = selectedRemedyComparison.includes(name);
+            button.textContent = selected ? "✓ Added to comparison" : "Add to comparison";
+            button.setAttribute("aria-pressed", selected ? "true" : "false");
+          }
+        });
+      }
+    }
+
+    function renderRemedyComparison() {
+      const section = document.getElementById("remedyComparisonSection");
+      const status = document.getElementById("remedyComparisonStatus");
+      const grid = document.getElementById("remedyComparisonGrid");
+      if (!section || !status || !grid) return;
+      const selected = latestTop5Remedies.filter(item => selectedRemedyComparison.includes(item.name));
+      section.classList.toggle("hidden", selected.length === 0);
+      status.textContent = selected.length < 2
+        ? "Select at least " + (2 - selected.length) + " more candidate(s) to compare. Selected: " + selected.length
+        : "Comparing " + selected.length + " remedies side by side.";
+      grid.replaceChildren();
+      if (selected.length < 2) return;
+
+      const fields = [
+        ["Comparative AI score (not a probability)", item => String(item.finalScore) + "/100"],
+        ["Matching evidence", item => item.coveredSymptoms.length ? item.coveredSymptoms.join(" • ") : "Not provided"],
+        ["Contradictions / missing fit", item => item.contradictions.length ? item.contradictions.join(" • ") : "Not provided"],
+        ["Materia Medica comparison (AI-generated; unverified)", item => item.shortNote || "Not provided"],
+        ["VES interpretation (separate, non-ranking layer)", item => item.vesInterpretation || "Not provided"]
+      ];
+      selected.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "bg-white border border-indigo-200 rounded-lg p-2.5 space-y-2 min-w-0";
+        const heading = document.createElement("h4");
+        heading.className = "font-extrabold text-xs text-indigo-950";
+        heading.textContent = item.name;
+        card.append(heading);
+        fields.forEach(([label, valueFor]) => {
+          const block = document.createElement("div");
+          block.className = "border-t border-slate-100 pt-1.5";
+          const labelNode = document.createElement("p");
+          labelNode.className = "text-[9px] font-bold uppercase text-slate-500";
+          labelNode.textContent = label;
+          const valueNode = document.createElement("p");
+          valueNode.className = "text-[10px] text-slate-800 whitespace-pre-wrap break-words mt-0.5";
+          valueNode.textContent = valueFor(item);
+          block.append(labelNode, valueNode);
+          card.append(block);
+        });
+        grid.append(card);
+      });
     }
 
     function pickRemedyForPrescription(remedyName) {
@@ -936,22 +1097,30 @@
     }
 
     // PDF GENERATION & DOWNLOAD
-    function downloadPrescriptionPdf() {
-      preparePrintableArea();
+    async function downloadPrescriptionPdf() {
       const element = document.getElementById("printablePrescriptionArea");
-      element.style.display = "block";
-
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: `${document.getElementById("pName").value.trim() || 'Patient'}_Prescription.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opt).from(element).save().then(() => {
+      if (!element) { alert("The printable prescription area is unavailable."); return; }
+      if (typeof window.html2pdf !== "function") { alert("PDF generator did not load. Check your internet connection and retry."); return; }
+      try {
+        preparePrintableArea();
+        element.style.display = "block";
+        // Let the browser lay out the complete report before html2canvas captures it.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: `${document.getElementById("pName")?.value?.trim() || "Patient"}_Prescription.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "article"] }
+        };
+        await window.html2pdf().set(opt).from(element).save();
+      } catch (error) {
+        console.error("ClassicAI PDF generation failed:", error);
+        alert("PDF could not be generated: " + (error?.message || "Please retry."));
+      } finally {
         element.style.display = "none";
-      });
+      }
     }
 
     function preparePrintableArea() {
@@ -976,6 +1145,10 @@
       setText("pdfClinicName", currentDoctor ? currentDoctor.clinic_name : "ClassicalAI_ver_3.0");
       setText("pdfDocName", currentDoctor ? currentDoctor.doctor_name : "Classical Homeopathic Physician");
       setText("pdfDoctorRegNo", currentDoctor ? currentDoctor.reg_no : "—");
+      setText("pdfClinicAddress", currentDoctor ? currentDoctor.clinic_address : "");
+      const pdfLogo = document.getElementById("pdfClinicLogo");
+      const pdfLogoUrl = currentDoctor?.logo_url || "";
+      if (pdfLogo) { pdfLogo.src = /^https?:\/\//i.test(pdfLogoUrl) ? pdfLogoUrl : ""; pdfLogo.style.display = pdfLogo.src ? "block" : "none"; }
       setText("pdfPrescriptionDate", new Date().toLocaleDateString('hi-IN'));
       setText("pdfPatientName", name);
       setText("pdfPatientAgeGender", `${age} Yrs / ${gender}`);
@@ -984,7 +1157,55 @@
       setText("pdfDietRestrictions", parhez);
       setText("pdfFollowupDate", followup || "As advised");
 
-      setText("pdfRubricsList", selectedRubricsList.length > 0 ? selectedRubricsList.join(", ") : "Constitutional Generals");
+      setText("pdfRubricsList", selectedRubricsList.length > 0 ? selectedRubricsList.join(", ") : "No manual rubrics selected");
+
+      // Include the actual AI result set in the exported PDF, not only the prescription matrix.
+      const pdfWarning = document.getElementById("pdfAICompletenessWarning");
+      if (pdfWarning) pdfWarning.textContent = document.getElementById("aiCompletenessWarning")?.textContent?.trim() || "No AI completeness warning was returned.";
+      const pdfDifferential = document.getElementById("pdfAIDifferentialList");
+      if (pdfDifferential) {
+        pdfDifferential.replaceChildren();
+        const safeText = value => String(value == null || value === "" ? "Not provided" : value);
+        const addPdfField = (card, label, value) => {
+          const block = document.createElement("div");
+          block.style.cssText = "margin-top:5px;";
+          const strong = document.createElement("strong");
+          strong.style.cssText = "font-size:9px;color:#475569;";
+          strong.textContent = label + ": ";
+          const text = document.createElement("span");
+          text.style.cssText = "font-size:9px;color:#1f2937;white-space:pre-wrap;";
+          text.textContent = safeText(value);
+          block.append(strong, text);
+          card.append(block);
+        };
+        if (latestTop5Remedies.length) {
+          latestTop5Remedies.forEach((remedy, index) => {
+            const card = document.createElement("article");
+            card.style.cssText = "border:1px solid #cbd5e1;border-radius:6px;padding:8px;page-break-inside:avoid;";
+            const heading = document.createElement("h4");
+            heading.style.cssText = "font-size:11px;font-weight:bold;color:#0f766e;margin:0;";
+            heading.textContent = (index + 1) + ". " + remedy.name + " — Comparative AI score: " + remedy.finalScore + "/100 (not a probability)";
+            card.append(heading);
+            addPdfField(card, "Matching evidence", Array.isArray(remedy.coveredSymptoms) && remedy.coveredSymptoms.length ? remedy.coveredSymptoms.join(" • ") : "Not provided");
+            addPdfField(card, "Contradictions / missing fit", Array.isArray(remedy.contradictions) && remedy.contradictions.length ? remedy.contradictions.join(" • ") : "Not provided");
+            addPdfField(card, "Materia Medica comparison (AI-generated; unverified)", remedy.shortNote);
+            addPdfField(card, "VES interpretation (separate; does not affect ranking)", remedy.vesInterpretation);
+            pdfDifferential.append(card);
+          });
+        } else {
+          const empty = document.createElement("p");
+          empty.style.cssText = "font-size:10px;color:#64748b;";
+          empty.textContent = "No AI remedy differential results are available for this case.";
+          pdfDifferential.append(empty);
+        }
+        if (selectedRemedyComparison.length >= 2) {
+          const selectedNames = selectedRemedyComparison.join(", ");
+          const comparison = document.createElement("p");
+          comparison.style.cssText = "font-size:9px;color:#3730a3;margin-top:6px;";
+          comparison.textContent = "Selected for side-by-side comparison: " + selectedNames;
+          pdfDifferential.append(comparison);
+        }
+      }
       const tbody = document.getElementById("pdfRepertoryTableBody");
       tbody.innerHTML = "";
 
@@ -1251,4 +1472,13 @@
       document.getElementById("forgotDoctorPassword")?.addEventListener("click", requestDoctorPasswordReset);
       document.getElementById("saveDoctorPassword")?.addEventListener("click", saveDoctorPassword);
       restoreAuthenticatedDoctor();
+      document.getElementById("clearRemedyComparison")?.addEventListener("click", () => {
+        selectedRemedyComparison = [];
+        renderRemedyComparison();
+        const cards = document.getElementById("repertoryCardsList");
+        cards?.querySelectorAll("article button").forEach(button => {
+          button.textContent = "Add to comparison";
+          button.setAttribute("aria-pressed", "false");
+        });
+      });
     });
