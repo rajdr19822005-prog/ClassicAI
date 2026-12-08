@@ -447,11 +447,6 @@
       const thirst = document.getElementById("pThirstVal")?.value || "";
       const diagnosis = document.getElementById("pDiagnosis")?.value || "";
       const vesLevel = document.getElementById("vesLevel")?.value || "";
-      if (!diagnosis) {
-        alert("Select a case category before running AI repertorisation.");
-        return;
-      }
-
       let otherSymptoms = [];
       for (let i = 1; i <= 8; i++) {
         const field = document.getElementById(`pOtherStep${i}`);
