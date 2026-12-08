@@ -63,10 +63,7 @@ Deno.serve(async (req: Request) => {
     doctorId = Number(doctor.id);
 
     const narrative = boundedText(body.case_narrative ?? body.other_symptoms, 7000);
-    const diagnosis = boundedText(body.diagnosis_category, 120);
-    if (!diagnosis || narrative.length < 15) {
-      return json(422, { error: "Provide a case category and a clinical narrative of at least 15 characters." });
-    }
+    const diagnosis = boundedText(body.diagnosis_category, 120) || "Not specified";
     const caseContext = {
       diagnosis_category: diagnosis,
       age: boundedText(body.case_age, 30),
