@@ -1055,22 +1055,30 @@
     }
 
     // PDF GENERATION & DOWNLOAD
-    function downloadPrescriptionPdf() {
-      preparePrintableArea();
+    async function downloadPrescriptionPdf() {
       const element = document.getElementById("printablePrescriptionArea");
-      element.style.display = "block";
-
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: `${document.getElementById("pName").value.trim() || 'Patient'}_Prescription.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opt).from(element).save().then(() => {
+      if (!element) { alert("The printable prescription area is unavailable."); return; }
+      if (typeof window.html2pdf !== "function") { alert("PDF generator did not load. Check your internet connection and retry."); return; }
+      try {
+        preparePrintableArea();
+        element.style.display = "block";
+        // Let the browser lay out the complete report before html2canvas captures it.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: `${document.getElementById("pName")?.value?.trim() || "Patient"}_Prescription.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "article"] }
+        };
+        await window.html2pdf().set(opt).from(element).save();
+      } catch (error) {
+        console.error("ClassicAI PDF generation failed:", error);
+        alert("PDF could not be generated: " + (error?.message || "Please retry."));
+      } finally {
         element.style.display = "none";
-      });
+      }
     }
 
     function preparePrintableArea() {
@@ -1107,7 +1115,55 @@
       setText("pdfDietRestrictions", parhez);
       setText("pdfFollowupDate", followup || "As advised");
 
-      setText("pdfRubricsList", selectedRubricsList.length > 0 ? selectedRubricsList.join(", ") : "Constitutional Generals");
+      setText("pdfRubricsList", selectedRubricsList.length > 0 ? selectedRubricsList.join(", ") : "No manual rubrics selected");
+
+      // Include the actual AI result set in the exported PDF, not only the prescription matrix.
+      const pdfWarning = document.getElementById("pdfAICompletenessWarning");
+      if (pdfWarning) pdfWarning.textContent = document.getElementById("aiCompletenessWarning")?.textContent?.trim() || "No AI completeness warning was returned.";
+      const pdfDifferential = document.getElementById("pdfAIDifferentialList");
+      if (pdfDifferential) {
+        pdfDifferential.replaceChildren();
+        const safeText = value => String(value == null || value === "" ? "Not provided" : value);
+        const addPdfField = (card, label, value) => {
+          const block = document.createElement("div");
+          block.style.cssText = "margin-top:5px;";
+          const strong = document.createElement("strong");
+          strong.style.cssText = "font-size:9px;color:#475569;";
+          strong.textContent = label + ": ";
+          const text = document.createElement("span");
+          text.style.cssText = "font-size:9px;color:#1f2937;white-space:pre-wrap;";
+          text.textContent = safeText(value);
+          block.append(strong, text);
+          card.append(block);
+        };
+        if (latestTop5Remedies.length) {
+          latestTop5Remedies.forEach((remedy, index) => {
+            const card = document.createElement("article");
+            card.style.cssText = "border:1px solid #cbd5e1;border-radius:6px;padding:8px;page-break-inside:avoid;";
+            const heading = document.createElement("h4");
+            heading.style.cssText = "font-size:11px;font-weight:bold;color:#0f766e;margin:0;";
+            heading.textContent = (index + 1) + ". " + remedy.name + " — Comparative AI score: " + remedy.finalScore + "/100 (not a probability)";
+            card.append(heading);
+            addPdfField(card, "Matching evidence", Array.isArray(remedy.coveredSymptoms) && remedy.coveredSymptoms.length ? remedy.coveredSymptoms.join(" • ") : "Not provided");
+            addPdfField(card, "Contradictions / missing fit", Array.isArray(remedy.contradictions) && remedy.contradictions.length ? remedy.contradictions.join(" • ") : "Not provided");
+            addPdfField(card, "Materia Medica comparison (AI-generated; unverified)", remedy.shortNote);
+            addPdfField(card, "VES interpretation (separate; does not affect ranking)", remedy.vesInterpretation);
+            pdfDifferential.append(card);
+          });
+        } else {
+          const empty = document.createElement("p");
+          empty.style.cssText = "font-size:10px;color:#64748b;";
+          empty.textContent = "No AI remedy differential results are available for this case.";
+          pdfDifferential.append(empty);
+        }
+        if (selectedRemedyComparison.length >= 2) {
+          const selectedNames = selectedRemedyComparison.join(", ");
+          const comparison = document.createElement("p");
+          comparison.style.cssText = "font-size:9px;color:#3730a3;margin-top:6px;";
+          comparison.textContent = "Selected for side-by-side comparison: " + selectedNames;
+          pdfDifferential.append(comparison);
+        }
+      }
       const tbody = document.getElementById("pdfRepertoryTableBody");
       tbody.innerHTML = "";
 
